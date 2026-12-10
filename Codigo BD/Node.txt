@@ -1,0 +1,4 @@
+node app.js (Ejecutar)
+
+npm install multer (Libreria para imagenes de productos)
+

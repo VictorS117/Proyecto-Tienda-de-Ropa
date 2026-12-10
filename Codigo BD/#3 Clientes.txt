@@ -1,0 +1,46 @@
+-- Tabla para los clientes de la tienda
+use fashion_beauty
+DROP TABLE IF EXISTS clientes
+-- 1. Creamos primero la tabla de Clientes (porque Ventas va a depender de ella)
+CREATE TABLE IF NOT EXISTS clientes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_completo VARCHAR(150) NOT NULL,
+    telefono VARCHAR(20) UNIQUE,
+    correo VARCHAR(100),
+    puntos_acumulados INT DEFAULT 0,
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+ALTER TABLE clientes ADD COLUMN password VARCHAR(255) AFTER correo;
+
+
+-- 2. Creamos la tabla de Ventas incluyendo ya la columna cliente_id
+CREATE TABLE IF NOT EXISTS ventas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    total DECIMAL(10,2) NOT NULL,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    vendedor_id INT,
+    cliente_id INT NULL, -- NULL por si es venta al público general
+    metodo_pago ENUM('efectivo', 'tarjeta', 'transferencia') DEFAULT 'efectivo',
+    FOREIGN KEY (vendedor_id) REFERENCES usuarios(id),
+    FOREIGN KEY (cliente_id) REFERENCES clientes(id)
+);
+
+-- 3. Creamos el detalle de la venta (los productos que lleva cada ticket)
+CREATE TABLE IF NOT EXISTS detalle_ventas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    venta_id INT,
+    producto_id INT,
+    cantidad INT,
+    precio_unitario DECIMAL(10,2),
+    FOREIGN KEY (venta_id) REFERENCES ventas(id),
+    FOREIGN KEY (producto_id) REFERENCES inventario(id)
+);
+
+
+-- Añadimos columna para el código de verificación (6 dígitos)
+ALTER TABLE clientes ADD COLUMN codigo_verificacion VARCHAR(6) NULL;
+
+-- Aseguramos que la fecha de registro se guarde automáticamente al crear el cliente
+-- (Si ya existe la columna, esto solo asegura su comportamiento)
+ALTER TABLE clientes MODIFY COLUMN fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+

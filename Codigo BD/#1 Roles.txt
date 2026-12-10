@@ -1,0 +1,15 @@
+CREATE DATABASE fashion_beauty;
+USE fashion_beauty;
+
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100),
+    username VARCHAR(50) UNIQUE,
+    password VARCHAR(255), -- Aquí guardaremos el hash, no el texto plano
+    rol ENUM('admin', 'empleado') NOT NULL
+);
+
+-- Insertar usuarios de prueba (contraseñas temporales)
+INSERT INTO usuarios (nombre, username, password, rol) VALUES 
+('Victor Admin', 'victor_admin', '12345', 'admin'),
+('Maria Ventas', 'maria_empleada', '54321', 'empleado');

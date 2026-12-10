@@ -1,0 +1,38 @@
+-- Primero borramos la tabla anterior (si existe) para no tener choques de datos
+DROP TABLE IF EXISTS inventario;
+
+-- Creamos la nueva tabla con la estructura profesional
+CREATE TABLE inventario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    
+    -- Identificación
+    codigo_padre VARCHAR(50) NOT NULL,  -- Para agrupar modelos (Ej: MOD-BLU-SDA)
+    sku VARCHAR(50) UNIQUE NOT NULL,    -- El código de barras único (Ej: BLU-SDA-M-BCO)
+    nombre VARCHAR(100) NOT NULL,
+    descripcion_corta VARCHAR(255),
+    
+    -- Atributos Exactos
+    talla VARCHAR(20) NOT NULL,         -- 'CH', 'M', 'G', 'Unitalla', '28', etc.
+    color VARCHAR(30) NOT NULL,
+    
+    -- Finanzas y Stock
+    precio_compra DECIMAL(10,2) NOT NULL,
+    precio_venta DECIMAL(10,2) NOT NULL,
+    stock INT DEFAULT 0,
+    
+    -- Clasificación y Multimedia
+    categoria VARCHAR(50),
+    tags VARCHAR(255),                  -- Ej: "casual, verano, oferta"
+    foto VARCHAR(255) DEFAULT '/Imagenes/sin-foto.png', -- La ruta de la imagen
+    
+    -- Control del sistema
+    estado ENUM('activo', 'inactivo') DEFAULT 'activo',
+    fecha_ingreso TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Insertamos 3 productos de prueba para que tengas datos con qué trabajar en tu página
+INSERT INTO inventario (codigo_padre, sku, nombre, descripcion_corta, talla, color, precio_compra, precio_venta, stock, categoria, tags, foto) 
+VALUES 
+('MOD-BLU-SDA', 'BLU-SDA-CH-BCO', 'Blusa de Seda', 'Blusa manga larga con botones', 'CH', 'Blanco', 150.00, 350.00, 5, 'Blusas', 'formal, elegante', '/Imagenes/sin-foto.png'),
+('MOD-BLU-SDA', 'BLU-SDA-M-BCO', 'Blusa de Seda', 'Blusa manga larga con botones', 'M', 'Blanco', 150.00, 350.00, 10, 'Blusas', 'formal, elegante', '/Imagenes/sin-foto.png'),
+('MOD-JEAN-R', 'JEAN-R-28-AZU', 'Jeans Rectos', 'Mezclilla de corte recto clásico', '28', 'Azul', 200.00, 450.00, 8, 'Pantalones', 'casual, mezclilla', '/Imagenes/sin-foto.png');
