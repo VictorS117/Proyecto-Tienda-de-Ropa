@@ -1,0 +1,58 @@
+/* Fondo del Login con degradado sutil */
+.login-bg {
+    background: linear-gradient(135deg, var(--crema) 0%, var(--rosa-pastel) 100%);
+    min-height: 80vh; /* Ocupa casi toda la pantalla */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Tarjeta estilo Glassmorphism con animación */
+.login-card {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 25px;
+    padding: 3rem 2rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 15px 35px rgba(240, 98, 146, 0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    animation: deslizarArriba 0.6s ease-out forwards;
+}
+
+/* Animación de entrada */
+@keyframes deslizarArriba {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Efectos del botón */
+.btn-fashion {
+    background-color: var(--rosa-fuerte);
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.btn-fashion:hover {
+    background-color: #d81b60; /* Un tono más oscuro */
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(240, 98, 146, 0.4);
+    color: white;
+}
+
+/* Redondear un poco más los inputs de Bootstrap */
+.form-floating .form-control {
+    border-radius: 15px;
+    border: 1px solid #fce4ec;
+}
+
+.form-floating .form-control:focus {
+    border-color: var(--rosa-fuerte);
+    box-shadow: 0 0 0 0.25rem rgba(240, 98, 146, 0.25);
+}

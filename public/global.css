@@ -1,0 +1,79 @@
+/* Importar una fuente elegante de Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400&display=swap');
+
+:root {
+    --rosa-pastel: #fce4ec;
+    --rosa-fuerte: #f06292;
+    --crema: #fff9fb;
+    --texto: #4a4a4a;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--crema);
+    color: var(--texto);
+}
+
+.font-beauty {
+    font-family: 'Playfair Display', serif;
+    color: var(--rosa-fuerte);
+}
+
+.navbar-custom {
+    background-color: white;
+    border-bottom: 2px solid var(--rosa-pastel);
+}
+
+.logo-redondeado {
+    border-radius: 50%;
+    border: 2px solid var(--rosa-pastel);
+    object-fit: cover;
+}
+
+.footer-custom {
+    background-color: var(--rosa-pastel);
+    color: var(--texto);
+}
+
+
+/* --- ESTILOS DEL HEADER --- */
+
+/* Degradado y sombra para separar el menú de la página */
+.navbar-gradient {
+    background: linear-gradient(135deg, #ffffff 0%, var(--rosa-pastel) 100%);
+    box-shadow: 0 4px 15px rgba(240, 98, 146, 0.1);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+/* Efecto base para los botones del menú */
+.nav-link-menu {
+    color: var(--texto) !important;
+    transition: all 0.3s ease;
+    border-bottom: 3px solid transparent; /* Línea invisible por defecto */
+    padding-bottom: 5px;
+}
+
+/* Cuando pasas el mouse por encima */
+.nav-link-menu:hover {
+    color: var(--rosa-fuerte) !important;
+}
+
+/* LA CLASE ESTRELLA: Cuando la página está activa */
+.active-menu {
+    color: var(--rosa-fuerte) !important;
+    font-weight: 800 !important;
+    border-bottom: 3px solid var(--rosa-fuerte);
+}
+
+/* --- ADAPTACIONES PARA MODO OSCURO --- */
+[data-bs-theme="dark"] {
+    --crema: #212529;           /* Cambiamos el crema por un gris oscuro elegante */
+    --texto: #f8f9fa;           /* Texto blanco */
+    --rosa-pastel: #3d252f;     /* Un rosa sumamente oscurecido para fondos */
+}
+
+/* Para que la barra de navegación también se oscurezca bonito */
+[data-bs-theme="dark"] .navbar-gradient {
+    background: linear-gradient(135deg, #1a1d20 0%, #2a1b21 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
