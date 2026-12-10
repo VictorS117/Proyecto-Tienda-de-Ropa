@@ -1,0 +1,226 @@
+<%- include('partials/header') %>
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="font-beauty mb-0">Panel de Control</h2>
+            <p class="text-muted mt-1">Bienvenida al resumen general, <strong><%= nombre %></strong></p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-dark rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalRegistroVendedor">
+                + Registrar Vendedor
+            </button>
+            <a href="/ventas" class="btn btn-fashion rounded-pill px-4 shadow-sm">+ Registrar Venta</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100" style="background-color: var(--rosa-pastel); border-radius: 20px;">
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small fw-bold text-uppercase">Ventas del Día</p>
+                        <h3 class="font-beauty mb-0">$<%= parseFloat(ventasHoy).toLocaleString() %></h3>
+                    </div>
+                    <div class="fs-1">🛍️</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100" style="background-color: var(--crema); border-radius: 20px;">
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small fw-bold text-uppercase">Productos en Stock</p>
+                        <h3 class="font-beauty mb-0"><%= totalProductos %></h3>
+                    </div>
+                    <div class="fs-1">👗</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100" style="background-color: #e8f5e9; border-radius: 20px;">
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small fw-bold text-uppercase">Ganancia Estimada</p>
+                        <h3 class="font-beauty mb-0 text-success">$<%= ganancia %></h3>
+                    </div>
+                    <div class="fs-1">📈</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-8 mb-4">
+            <div class="card shadow-sm border-0" style="border-radius: 20px;">
+                <div class="card-body p-4">
+                    <h5 class="font-beauty mb-4">Últimas Transacciones</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="text-muted small">
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Hora</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+    <% transacciones.forEach(v => { %>
+        <tr>
+            <td><%= v.cliente || 'Público General' %></td>
+            <td>Hoy, <%= v.hora %></td>
+            <td class="fw-bold">$<%= v.total %></td>
+            <td>
+                <% if (v.estado === 'cancelado') { %>
+                    <span class="badge bg-danger rounded-pill">Cancelado</span>
+                <% } else if (v.estado === 'devuelto') { %>
+                    <span class="badge bg-warning text-dark rounded-pill">Devuelto</span>
+                <% } else { %>
+                    <span class="badge bg-success rounded-pill">Completado</span>
+                <% } %>
+            </td>
+        </tr>
+    <% }) %>
+    <% if(transacciones.length == 0) { %>
+        <tr><td colspan="4" class="text-center text-muted">No hay ventas hoy</td></tr>
+    <% } %>
+</tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border-0" style="border-radius: 20px; border-top: 5px solid var(--rosa-fuerte) !important;">
+                <div class="card-body p-4">
+                    <h5 class="font-beauty mb-4 text-danger">⚠️ Alertas de Stock</h5>
+                    
+                    <% alertas.forEach(a => { %>
+                        <div class="alert alert-light border border-danger border-opacity-25 d-flex justify-content-between align-items-center mb-2" role="alert">
+                            <div>
+                                <p class="mb-0 fw-bold small"><%= a.nombre %> (<%= a.talla %>)</p>
+                                <span class="text-muted" style="font-size: 0.8rem;">Quedan <%= a.stock %> unidades</span>
+                            </div>
+                            <span class="badge bg-danger rounded-pill">Bajo</span>
+                        </div>
+                    <% }) %>
+
+                    <% if(alertas.length == 0) { %>
+                        <p class="text-success small">✅ Todo el stock está al día.</p>
+                    <% } %>
+
+                    <a href="/inventario" class="btn btn-outline-secondary w-100 rounded-pill btn-sm mt-2">Revisar Inventario</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalRegistroVendedor" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h4 class="modal-title font-beauty fw-bold px-2" style="color: var(--rosa-fuerte, #d81b60);">Nuevo Vendedor</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-muted small mb-4">Ingresa los datos personales del nuevo miembro del equipo.</p>
+                
+                <form action="/admin/registrar-vendedor" method="POST">
+                    <h6 class="fw-bold mb-3">Datos Personales</h6>
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <div class="form-floating">
+                                <input type="text" name="nombre" class="form-control rounded-3" id="venNombre" placeholder="Nombre" required>
+                                <label for="venNombre">Nombre Completo</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="form-floating">
+                                <input type="number" name="edad" class="form-control rounded-3" id="venEdad" placeholder="Edad" required>
+                                <label for="venEdad">Edad</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-3 mt-3">Domicilio</h6>
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <div class="form-floating">
+                                <input type="text" name="calle" class="form-control rounded-3" id="venCalle" placeholder="Calle" required>
+                                <label for="venCalle">Calle</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="form-floating">
+                                <input type="text" name="numero" class="form-control rounded-3" id="venNum" placeholder="Número" required>
+                                <label for="venNum">Número Ext/Int</label>
+                            </div>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <div class="form-floating">
+                                <input type="text" name="delegacion" class="form-control rounded-3" id="venDel" placeholder="Delegación" required>
+                                <label for="venDel">Alcaldía / Delegación / Municipio</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="form-floating">
+                                <input type="text" name="cp" class="form-control rounded-3" id="venCp" placeholder="C.P." maxlength="5" required>
+                                <label for="venCp">Código Postal</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-3 mt-3">Datos de Acceso</h6>
+                    <div class="row">
+                        <div class="col-12 mb-4">
+                            <div class="form-floating">
+                                <input type="email" name="correo" class="form-control rounded-3" id="venCorreo" placeholder="Correo" required>
+                                <label for="venCorreo">✉️ Correo Electrónico del Empleado</label>
+                            </div>
+                            <div class="form-text text-muted mt-2">
+                                💡 El sistema generará automáticamente su usuario y contraseña, y se enviarán por correo.
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 rounded-pill py-3 fw-bold fs-6">
+                        Registrar Vendedor
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        if (urlParams.has('registroVendedorExitoso')) {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Vendedor Registrado!',
+                text: 'Las credenciales de acceso han sido enviadas al correo del empleado.',
+                confirmButtonColor: '#28a745'
+            });
+            window.history.replaceState({}, document.title, "/admin/dashboard");
+        }
+
+        if (urlParams.has('errorRegistroVendedor')) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Hubo un problema al registrar al vendedor.',
+                confirmButtonColor: '#d81b60'
+            });
+            window.history.replaceState({}, document.title, "/admin/dashboard");
+        }
+    });
+</script>
+
+<%- include('partials/footer') %>

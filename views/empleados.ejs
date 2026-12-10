@@ -1,0 +1,157 @@
+<%- include('partials/header') %>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="font-beauty mb-0">Gestión de Empleados</h2>
+            <p class="text-muted mt-1">Lista de vendedores y personal registrado en el sistema.</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0" style="border-radius: 20px;">
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="text-muted small">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Edad</th>
+                            <th>Usuario Sistema</th>
+                            <th>Correo Electrónico</th>
+                            <th>Domicilio Completo</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% empleados.forEach(e => { %>
+                            <tr>
+                                <td><span class="badge bg-secondary rounded-pill">#<%= e.id %></span></td>
+                                <td class="fw-bold"><%= e.nombre %></td>
+                                <td><%= e.edad %> años</td>
+                                <td><code class="text-dark fw-bold"><%= e.username %></code></td>
+                                <td><%= e.correo %></td>
+                                <td class="small text-muted">
+                                    <%= e.calle %> #<%= e.numero %>, Col/Del. <%= e.delegacion %>, C.P. <%= e.cp %>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button class="btn btn-sm btn-outline-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#editarEmp-<%= e.id %>" title="Editar Información">
+                                            ✏️ Editar
+                                        </button>
+                                        
+                                        <button class="btn btn-sm btn-outline-success rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#ascenderEmp-<%= e.id %>" title="Dar permisos de Administrador">
+                                            👑 Ascender
+                                        </button>
+
+                                        <form action="/empleados/eliminar/<%= e.id %>" method="POST" class="d-inline" onsubmit="return confirm('¿Estás seguro de que deseas eliminar permanentemente a este empleado del sistema?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Eliminar Empleado">
+                                                🗑️ Borrar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <div class="modal fade" id="editarEmp-<%= e.id %>" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow" style="border-radius: 15px;">
+                                        <div class="modal-header border-0 pb-0">
+                                            <h5 class="modal-title fw-bold text-primary">✏️ Editar a <%= e.nombre %></h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                        </div>
+                                        <form action="/empleados/editar/<%= e.id %>" method="POST">
+                                            <div class="modal-body">
+                                                <div class="row g-3">
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small fw-bold text-dark mb-1">Edad</label>
+                                                        <input type="number" name="edad" class="form-control" value="<%= e.edad %>" required>
+                                                    </div>
+                                                    <div class="col-md-8">
+                                                        <label class="form-label small fw-bold text-dark mb-1">Correo Electrónico</label>
+                                                        <input type="email" name="correo" class="form-control" value="<%= e.correo %>" required>
+                                                    </div>
+                                                    <div class="col-md-8">
+                                                        <label class="form-label small fw-bold text-dark mb-1">Calle</label>
+                                                        <input type="text" name="calle" class="form-control" value="<%= e.calle %>" required>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small fw-bold text-dark mb-1">Número</label>
+                                                        <input type="text" name="numero" class="form-control" value="<%= e.numero %>" required>
+                                                    </div>
+                                                    <div class="col-md-8">
+                                                        <label class="form-label small fw-bold text-dark mb-1">Colonia / Delegación</label>
+                                                        <input type="text" name="delegacion" class="form-control" value="<%= e.delegacion %>" required>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small fw-bold text-dark mb-1">C.P.</label>
+                                                        <input type="text" name="cp" class="form-control" value="<%= e.cp %>" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-0 pt-0">
+                                                <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">💾 Guardar</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal fade" id="ascenderEmp-<%= e.id %>" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow" style="border-radius: 15px;">
+                                        <div class="modal-header border-0 pb-0">
+                                            <h5 class="modal-title fw-bold text-success">👑 Ascender a <%= e.nombre %></h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                        </div>
+                                        <form action="/empleados/ascender/<%= e.id %>" method="POST">
+                                            <div class="modal-body">
+                                                <div class="alert alert-warning small border-0" style="border-radius: 10px;">
+                                                    <strong>¡Atención!</strong> Estás a punto de convertir a este vendedor en <b>Administrador</b>. Tendrá control total sobre el inventario, finanzas y empleados.
+                                                </div>
+                                                <div class="mb-3 mt-3">
+                                                    <label class="form-label small fw-bold text-dark mb-1">Tu Contraseña de Autorización</label>
+                                                    <input type="password" name="admin_password" class="form-control" placeholder="Ingresa tu contraseña actual" required>
+                                                    <small class="text-muted">Requerida por seguridad.</small>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-0 pt-0">
+                                                <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold">Confirmar Ascenso</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                        <% }) %>
+                        <% if(empleados.length == 0) { %>
+                            <tr><td colspan="7" class="text-center text-muted py-4">No hay empleados registrados en este momento.</td></tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        if (urlParams.has('errorAdmin')) {
+            Swal.fire({ icon: 'error', title: 'Autorización Denegada', text: 'La contraseña de administrador es incorrecta.', confirmButtonColor: '#d81b60' });
+        }
+        if (urlParams.has('exitoAscenso')) {
+            Swal.fire({ icon: 'success', title: '¡Ascenso Exitoso!', text: 'El empleado ahora es Administrador y desaparecerá de esta lista.', confirmButtonColor: '#28a745' });
+        }
+        if (urlParams.has('exitoEliminar')) {
+            Swal.fire({ icon: 'success', title: 'Eliminado', text: 'El empleado ha sido dado de baja del sistema.', confirmButtonColor: '#28a745' });
+        }
+    });
+</script>
+
+<%- include('partials/footer') %>

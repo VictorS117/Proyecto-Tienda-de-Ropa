@@ -1,0 +1,251 @@
+<%- include('partials/header_tienda') %>
+
+<div class="container" style="margin-top: 120px; min-height: 70vh;">
+    <div class="row g-5">
+        <div class="col-md-7">
+            <h2 class="font-beauty fw-bold mb-4">Finalizar Compra</h2>
+            
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3">Datos de Envío y Contacto</h5>
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label small text-muted">Nombre de quien recibe</label>
+                        <input type="text" class="form-control rounded-pill" value="<%= nombre_cliente ? nombre_cliente : '' %>" id="nombreEnvio">
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label small text-muted">Correo electrónico</label>
+                        <input type="email" class="form-control rounded-pill border-primary" id="correoEnvio" placeholder="tu@correo.com" required>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label small text-muted">Calle</label>
+                        <input type="text" class="form-control rounded-pill" id="calleEnvio" placeholder="Ej. Av. Juárez">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted">Número</label>
+                        <input type="text" class="form-control rounded-pill" id="numeroEnvio" placeholder="123-A">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted">Colonia</label>
+                        <input type="text" class="form-control rounded-pill" id="coloniaEnvio" placeholder="Centro">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted">Código Postal (CP)</label>
+                        <input type="text" class="form-control rounded-pill" id="cpEnvio" placeholder="00000">
+                    </div>
+                </div>
+            </div>
+
+            <% if (typeof loggedin !== 'undefined' && loggedin && rol === 'cliente') { %>
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background-color: #fdfafb;">
+                <h5 class="fw-bold mb-3">Puntos Socio</h5>
+                <p class="small text-muted mb-3">Tienes <strong><%= typeof puntos !== 'undefined' ? puntos : 0 %></strong> puntos acumulados.</p>
+                
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="usoPuntos" id="noPuntos" value="no" onchange="calcularTotal()" checked>
+                    <label class="form-check-label" for="noPuntos">
+                        No usar puntos <span class="text-muted small">(Acumularé nuevos puntos por esta compra)</span>
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="usoPuntos" id="siPuntos" value="si" onchange="calcularTotal()" <%= (typeof puntos === 'undefined' || puntos == 0) ? 'disabled' : '' %>>
+                    <label class="form-check-label" for="siPuntos">
+                        Usar mis puntos para un descuento <strong class="text-success">(-$<%= ((typeof puntos !== 'undefined' ? puntos : 0) * 0.5).toFixed(2) %> MXN)</strong>
+                    </label>
+                </div>
+            </div>
+            <% } %>
+            
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3"> Método de Pago</h5>
+                <select id="metodoPago" class="form-select rounded-pill mb-4 border-2">
+                    <option value="tarjeta" selected>💳 Tarjeta de Crédito / Débito</option>
+                    <option value="transferencia">🏦 Transferencia Bancaria (SPEI)</option>
+                    <option value="efectivo">🏪 Pago en Efectivo (OXXO)</option>
+                </select>
+
+                <div id="formTarjeta" class="bg-light p-3 rounded-4 border">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Número de Tarjeta</label>
+                            <input type="text" class="form-control rounded-pill" placeholder="0000 0000 0000 0000" maxlength="16">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Fecha de Vencimiento</label>
+                            <input type="text" class="form-control rounded-pill" placeholder="MM/AA" maxlength="5">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">CVV</label>
+                            <input type="password" class="form-control rounded-pill" placeholder="123" maxlength="3">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="infoSPEI" class="alert alert-secondary rounded-4 d-none border-0 shadow-sm">
+                    <h6 class="fw-bold text-dark mb-2">Pasos para pagar por SPEI:</h6>
+                    <ol class="small mb-3 ps-3 text-dark">
+                        <li>Entra a la app de tu banco.</li>
+                        <li>Registra esta CLABE Interbancaria.</li>
+                        <li>Transfiere el total exacto.</li>
+                    </ol>
+                    <div class="bg-white p-3 rounded-3 border text-center">
+                        <small class="text-muted d-block text-uppercase">CLABE (STP)</small>
+                        <strong class="fs-5 text-dark" style="letter-spacing: 2px;">6461 8012 3456 7890 12</strong>
+                        <small class="text-muted d-block mt-1">Fashion Beauty S.A de C.V</small>
+                    </div>
+                </div>
+
+                <div id="infoOxxo" class="alert alert-warning rounded-4 d-none border-0 text-dark">
+                    🏪 Pago en OXXO: Generaremos un ticket para pagar en caja.
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card border-0 shadow rounded-4 p-4 sticky-top" style="top: 100px;">
+                <h5 class="fw-bold mb-4 border-bottom pb-3">Tu Pedido</h5>
+                <div id="resumenItems" class="mb-3"></div>
+                <div id="resumenDescuento" class="mb-3 text-success fw-bold"></div>
+                <hr>
+                <div class="d-flex justify-content-between fs-4 fw-bold mb-4">
+                    <span>Total:</span>
+                    <span id="totalPagar" style="color: #d81b60;">$0.00</span>
+                </div>
+                <button class="btn w-100 rounded-pill py-3 fw-bold fs-5 shadow text-white" style="background-color: #d81b60;" onclick="procesarPago()">
+                    Confirmar Compra
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+<script>
+    const carritoWeb = JSON.parse(localStorage.getItem('carritoFashion')) || [];
+    const CLIENTE_ID = <%= cliente_id || 'null' %>; 
+    const PUNTOS_DISPONIBLES = <%= typeof puntos !== 'undefined' ? puntos : 0 %>;
+    
+    // Variables globales para enviar al backend el total exacto
+    let totalCobro = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        calcularTotal(); // 
+
+        // Animación de paneles de pago
+        const selectMetodo = document.getElementById('metodoPago');
+        selectMetodo.addEventListener('change', function() {
+            document.getElementById('formTarjeta').classList.toggle('d-none', this.value !== 'tarjeta');
+            document.getElementById('infoSPEI').classList.toggle('d-none', this.value !== 'transferencia');
+            document.getElementById('infoOxxo').classList.toggle('d-none', this.value !== 'efectivo');
+        });
+    });
+
+    // Función mágica que recalcula el total si activan/desactivan el Radio Button
+    function calcularTotal() {
+        let subtotal = 0;
+        const contenedor = document.getElementById('resumenItems');
+        contenedor.innerHTML = '';
+        
+        carritoWeb.forEach(item => {
+            subtotal += (item.precio * item.cantidad);
+            contenedor.innerHTML += `<div class="d-flex justify-content-between mb-2"><span class="small">${item.nombre} x${item.cantidad}</span><strong>$${(item.precio * item.cantidad).toFixed(2)}</strong></div>`;
+        });
+
+        const radioSi = document.getElementById('siPuntos');
+        const usarPuntos = radioSi && radioSi.checked;
+        let descuento = 0;
+        
+        const divDescuento = document.getElementById('resumenDescuento');
+        divDescuento.innerHTML = '';
+
+        if (usarPuntos && PUNTOS_DISPONIBLES > 0) {
+            descuento = PUNTOS_DISPONIBLES * 0.5;
+            if (descuento > subtotal) descuento = subtotal; // No regalar dinero, tope es el costo del carrito
+            
+            divDescuento.innerHTML = `<div class="d-flex justify-content-between"><span>Descuento por Puntos:</span><span>-$${descuento.toFixed(2)}</span></div>`;
+        }
+
+        totalCobro = subtotal - descuento;
+        document.getElementById('totalPagar').innerText = `$${totalCobro.toFixed(2)}`;
+    }
+
+    function procesarPago() {
+        const email = document.getElementById('correoEnvio').value;
+        const calle = document.getElementById('calleEnvio').value;
+        const num = document.getElementById('numeroEnvio').value;
+        const col = document.getElementById('coloniaEnvio').value;
+        const cp = document.getElementById('cpEnvio').value;
+        const metodo = document.getElementById('metodoPago').value;
+
+        if (!email || !calle || !num || !col || !cp) {
+            Swal.fire('Atención', 'Por favor completa todos tus datos de envío.', 'warning');
+            return;
+        }
+
+        const radioSi = document.getElementById('siPuntos');
+        const usar_puntos = radioSi ? radioSi.checked : false;
+
+        fetch('/tienda/checkout/procesar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                cliente_id: CLIENTE_ID,
+                total: totalCobro, // Enviamos el total YA DESCONTADO
+                usar_puntos: usar_puntos, // Le avisamos al backend para que reste los puntos
+                metodo_pago: metodo,
+                items: carritoWeb,
+                correo: email,
+                direccion: `${calle} #${num}, Col. ${col}, CP: ${cp}`
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                localStorage.removeItem('carritoFashion'); // Vaciamos el carrito web
+                
+                if (metodo === 'efectivo') {
+                    Swal.fire({
+                        title: '¡Pedido Generado!',
+                        html: `
+                            <p>Dicta este código al cajero del OXXO:</p>
+                            <svg id="barcode"></svg>
+                            <h4 class="mt-2 text-danger fw-bold">$${data.total_pagar}</h4>
+                            <p class="small text-muted mt-2">Enviamos los detalles a tu correo.</p>
+                        `,
+                        confirmButtonText: 'Entendido',
+                        confirmButtonColor: '#000',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            JsBarcode("#barcode", "750" + Math.floor(100000000 + Math.random() * 900000000), {
+                                format: "CODE128", width: 2, height: 70, displayValue: true
+                            });
+                        }
+                    }).then(() => { window.location.href = CLIENTE_ID ? '/tienda/mis-pedidos' : '/tienda'; });
+                
+                } else if (metodo === 'transferencia') {
+                    Swal.fire({
+                        icon: 'info',
+                        title: '¡Pedido Registrado!',
+                        html: `<p>Tu pedido <b>#${data.venta_id}</b> está en espera de pago.</p>
+                               <p>Recuerda transferir <b>$${data.total_pagar}</b> a la CLABE.</p>`,
+                        confirmButtonColor: '#000',
+                        confirmButtonText: 'Entendido',
+                        allowOutsideClick: false
+                    }).then(() => { window.location.href = CLIENTE_ID ? '/tienda/mis-pedidos' : '/tienda'; });
+
+                } else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Pago Aprobado!',
+                        text: `Cobro realizado por $${data.total_pagar}. Te enviamos tu recibo al correo.`,
+                        confirmButtonColor: '#d81b60',
+                        allowOutsideClick: false
+                    }).then(() => { window.location.href = CLIENTE_ID ? '/tienda/mis-pedidos' : '/tienda'; });
+                }
+            } else {
+                Swal.fire('Error', 'Hubo un problema al procesar el pago', 'error');
+            }
+        });
+    }
+</script>
+
+<%- include('partials/footer_tienda') %>

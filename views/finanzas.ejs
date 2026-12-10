@@ -1,0 +1,501 @@
+<%- include('partials/header') %>
+
+<div class="container mt-5 mb-5">
+    <h2 class="font-beauty mb-4" style="color: #880e4f;">📊 Inteligencia de Negocio - Fashion Beauty</h2>
+
+    <!-- ==================== TARJETAS SUPERIORES (KPIs) ==================== -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card p-3 border-0 shadow-sm h-100" style="border-radius: 15px; border-left: 5px solid #00897b !important;">
+                <h6 class="fw-bold" style="color: #00897b;">💰 Mayor Margen ($)</h6>
+                <p class="text-muted small mb-2">Productos que te dejan más ganancia limpia.</p>
+                <ul class="list-unstyled mb-0 mt-2">
+                    <% if (typeof mejoresMargenes !== 'undefined' && mejoresMargenes.length > 0) { %>
+                        <% mejoresMargenes.forEach(p => { %>
+                            <li class="small d-flex justify-content-between mb-1 border-bottom pb-1">
+                                <span class="text-truncate" style="max-width: 70%;"><%= p.nombre %></span>
+                                <span class="fw-bold" style="color: #00897b;">+$<%= p.margen %></span>
+                            </li>
+                        <% }) %>
+                    <% } else { %>
+                        <li class="small text-muted">Aún no hay suficientes datos.</li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card p-3 border-0 shadow-sm h-100" style="border-radius: 15px; border-left: 5px solid #5e35b1 !important;">
+                <h6 class="fw-bold" style="color: #5e35b1;">⭐ Los Más Vendidos</h6>
+                <p class="text-muted small mb-2">Tus productos estrella en volumen.</p>
+                <ul class="list-unstyled mb-0 mt-2">
+                    <% if (typeof masVendidos !== 'undefined' && masVendidos.length > 0) { %>
+                        <% masVendidos.forEach(p => { %>
+                            <li class="small d-flex justify-content-between mb-1 border-bottom pb-1">
+                                <span class="text-truncate" style="max-width: 70%;"><%= p.nombre %></span>
+                                <span class="badge rounded-pill" style="background-color: #5e35b1;"><%= p.unidades %> und.</span>
+                            </li>
+                        <% }) %>
+                    <% } else { %>
+                        <li class="small text-muted">Aún no hay ventas.</li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card p-3 border-0 shadow-sm h-100" style="border-radius: 15px; border-left: 5px solid #d97706 !important;">
+                <h6 class="fw-bold" style="color: #d97706;">📉 Poco Movimiento</h6>
+                <p class="text-muted small mb-2">Considera promociones para estos productos.</p>
+                <ul class="list-unstyled mb-0 mt-2">
+                    <% if (typeof menosVendidos !== 'undefined' && menosVendidos.length > 0) { %>
+                        <% menosVendidos.forEach(p => { %>
+                            <li class="small d-flex justify-content-between mb-1 border-bottom pb-1">
+                                <span class="text-truncate" style="max-width: 70%;"><%= p.nombre %></span>
+                                <span class="fw-bold" style="color: #d97706;"><%= p.unidades %> und.</span>
+                            </li>
+                        <% }) %>
+                    <% } else { %>
+                        <li class="small text-muted">Aún no hay ventas.</li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GRÁFICAS GENERALES ==================== -->
+    <div class="row g-4">
+        <div class="col-md-8">
+            <div class="card p-4 border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <h5 class="font-beauty text-muted small fw-bold">TENDENCIA DE VENTAS (LINEAL)</h5>
+                <canvas id="graficaLineal" height="150"></canvas>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card p-4 border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <h5 class="font-beauty text-muted small fw-bold">VENTAS POR CATEGORÍA (CIRCULAR)</h5>
+                <canvas id="graficaPie"></canvas>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card p-4 border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <h5 class="font-beauty text-muted small fw-bold">DISTRIBUCIÓN DE TICKETS (HISTOGRAMA)</h5>
+                <p class="small text-muted mb-3">¿De cuánto dinero suelen ser las compras de tus clientes?</p>
+                <canvas id="graficaHisto"></canvas>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card p-4 border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <h5 class="font-beauty text-muted small fw-bold">MARGEN VS UNIDADES (DISPERSIÓN)</h5>
+                <p class="small text-muted mb-3">
+                    <span class="badge me-1" style="background-color: #00897b;">● Ideal</span>
+                    <span class="badge me-1" style="background-color: #d97706;">● Alto Margen</span>
+                    <span class="badge" style="background-color: #ad1457;">● Estándar</span>
+                </p>
+                <canvas id="graficaScatter"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SECCIÓN: ANÁLISIS POR CLIENTE ==================== -->
+    <div class="card p-4 border-0 shadow-sm mt-5" style="border-radius: 20px; border-top: 4px solid #ad1457 !important;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+                <h5 class="font-beauty fw-bold mb-1" style="color: #ad1457;">👤 Compras y Perfil por Cliente</h5>
+                <p class="text-muted small mb-0">Selecciona un cliente para auditar su historial efectivo, puntos y favoritos.</p>
+            </div>
+            <div style="min-width: 280px;">
+                <select id="selectCliente" class="form-select border-secondary-subtle">
+                    <option value="">-- Selecciona un cliente --</option>
+                    <% if (typeof listaClientes !== 'undefined') { %>
+                        <% listaClientes.forEach(c => { %>
+                            <option value="<%= c.id %>"><%= c.nombre_completo %> (<%= c.telefono || c.correo %>)</option>
+                        <% }) %>
+                    <% } %>
+                </select>
+            </div>
+        </div>
+
+        <div id="contenedorCliente" class="d-none">
+            <!-- KPIs del Cliente -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded-3 border" style="background-color: #f0fdf4; border-left: 4px solid #00897b !important;">
+                        <span class="text-muted small d-block">Total Comprado</span>
+                        <strong class="fs-5" style="color: #00897b;" id="cliTotalGastado">$0.00</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded-3 border" style="background-color: #f5f3ff; border-left: 4px solid #5e35b1 !important;">
+                        <span class="text-muted small d-block">Ticket Promedio</span>
+                        <strong class="fs-5" style="color: #5e35b1;" id="cliTicketPromedio">$0.00</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded-3 border" style="background-color: #fffbeb; border-left: 4px solid #d97706 !important;">
+                        <span class="text-muted small d-block">Puntos (Disp. / Usados)</span>
+                        <strong class="fs-5" style="color: #b45309;" id="cliPuntos">0 / 0</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded-3 border" style="background-color: #fdf2f8; border-left: 4px solid #ad1457 !important;">
+                        <span class="text-muted small d-block">Compras Activas / Canc.</span>
+                        <strong class="fs-5" style="color: #ad1457;" id="cliConteoCompras">0 / 0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Compras + Favoritos -->
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <h6 class="fw-bold text-muted small mb-2">HISTORIAL DE COMPRAS</h6>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small border">
+                            <thead style="background-color: #fce4ec; color: #880e4f;">
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Fecha</th>
+                                    <th>Productos</th>
+                                    <th>Pago</th>
+                                    <th>Pts. Usados</th>
+                                    <th>Estado</th>
+                                    <th class="text-end">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaComprasCliente"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="fw-bold text-muted small mb-2">❤️ EN SU LISTA DE FAVORITOS</h6>
+                    <ul id="listaFavoritosCliente" class="list-group small"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SECCIÓN: ANÁLISIS POR CATEGORÍA / PRODUCTO ==================== -->
+    <div class="card p-4 border-0 shadow-sm mt-4" style="border-radius: 20px; border-top: 4px solid #5e35b1 !important;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+                <h5 class="font-beauty fw-bold mb-1" style="color: #5e35b1;">👗 Rendimiento por Categoría o Producto</h5>
+                <p class="text-muted small mb-0">Filtra por categoría completa o elige una prenda puntual.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <select id="selectCategoria" class="form-select border-secondary-subtle" style="min-width: 190px;">
+                    <option value="todas">Todas las categorías</option>
+                    <% if (typeof listaCategorias !== 'undefined') { %>
+                        <% listaCategorias.forEach(cat => { %>
+                            <option value="<%= cat %>"><%= cat %></option>
+                        <% }) %>
+                    <% } %>
+                </select>
+                <select id="selectProducto" class="form-select border-secondary-subtle" style="min-width: 240px;">
+                    <option value="todos">Todos los productos</option>
+                    <% if (typeof listaProductos !== 'undefined') { %>
+                        <% listaProductos.forEach(prod => { %>
+                            <option value="<%= prod.id %>" data-categoria="<%= prod.categoria %>">
+                                <%= prod.nombre %> (<%= prod.sku %>)
+                            </option>
+                        <% }) %>
+                    <% } %>
+                </select>
+            </div>
+        </div>
+
+        <!-- KPIs de Producto / Categoría -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-2">
+                <div class="p-3 rounded-3 border text-center" style="background-color: #f8fafc;">
+                    <span class="text-muted small d-block">Ingresos</span>
+                    <strong class="fs-6 text-dark" id="prodIngresos">$0.00</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-3 rounded-3 border text-center" style="background-color: #f0fdf4;">
+                    <span class="text-muted small d-block">Ganancia Neta</span>
+                    <strong class="fs-6" style="color: #00897b;" id="prodGanancia">$0.00</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-3 rounded-3 border text-center" style="background-color: #f5f3ff;">
+                    <span class="text-muted small d-block">Vendidos</span>
+                    <strong class="fs-6" style="color: #5e35b1;" id="prodVendidos">0 und.</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-3 rounded-3 border text-center" style="background-color: #eff6ff;">
+                    <span class="text-muted small d-block">Stock Actual</span>
+                    <strong class="fs-6" style="color: #0277bd;" id="prodStock">0 und.</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-3 rounded-3 border text-center" style="background-color: #fffbeb;">
+                    <span class="text-muted small d-block">Calificación</span>
+                    <strong class="fs-6" style="color: #d97706;" id="prodRating">N/A</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-3 rounded-3 border text-center" style="background-color: #fdf2f8;">
+                    <span class="text-muted small d-block">En Favoritos</span>
+                    <strong class="fs-6" style="color: #ad1457;" id="prodFavoritos">0</strong>
+                </div>
+            </div>
+        </div>
+
+        <canvas id="graficaProductoDetalle" height="95"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const formatoMXN = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+
+    fetch('/datos-estadisticas?nocache=' + new Date().getTime())
+    .then(res => res.json())
+    .then(data => {
+        // --- 1. GRÁFICA LINEAL (Magenta profundo + puntos Dorado ámbar) ---
+        new Chart(document.getElementById('graficaLineal'), {
+            type: 'line',
+            data: {
+                labels: data.lineal.map(d => d.dia),
+                datasets: [{ 
+                    label: 'Ventas Totales ($)', 
+                    data: data.lineal.map(d => parseFloat(d.total)), 
+                    borderColor: '#ad1457', 
+                    tension: 0.35, 
+                    fill: true, 
+                    backgroundColor: 'rgba(173, 20, 87, 0.12)',
+                    pointBackgroundColor: '#d97706',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    borderWidth: 3
+                }]
+            },
+            options: { 
+                responsive: true, 
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // --- 2. GRÁFICA CIRCULAR (5 tonos contrastantes de la paleta) ---
+        new Chart(document.getElementById('graficaPie'), {
+            type: 'doughnut',
+            data: {
+                labels: data.pie.map(d => d.label),
+                datasets: [{ 
+                    data: data.pie.map(d => parseInt(d.value)), 
+                    backgroundColor: [
+                        '#ad1457', // Magenta intenso
+                        '#5e35b1', // Ciruela / Púrpura
+                        '#00897b', // Verde esmeralda
+                        '#d97706', // Dorado ámbar
+                        '#0277bd', // Azul zafiro
+                        '#37474f'  // Gris carbón
+                    ],
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    hoverOffset: 8
+                }]
+            },
+            options: { 
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, padding: 15 } }
+                }
+            }
+        });
+
+        // --- 3. HISTOGRAMA (Progresión de color por rango de ticket) ---
+        const montos = data.histo.map(h => parseFloat(h.total));
+        new Chart(document.getElementById('graficaHisto'), {
+            type: 'bar',
+            data: {
+                labels: ['$0 - $200', '$201 - $500', '$501 - $1000', 'Más de $1000'],
+                datasets: [{
+                    label: 'Cantidad de Tickets',
+                    data: [
+                        montos.filter(m => m <= 200).length,
+                        montos.filter(m => m > 200 && m <= 500).length,
+                        montos.filter(m => m > 500 && m <= 1000).length,
+                        montos.filter(m => m > 1000).length
+                    ],
+                    backgroundColor: [
+                        '#607d8b', // Ticket económico (Gris azulado)
+                        '#0277bd', // Ticket medio (Azul zafiro)
+                        '#5e35b1', // Ticket alto (Ciruela)
+                        '#00897b'  // Ticket VIP (Esmeralda)
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: { 
+                responsive: true, 
+                plugins: { legend: { display: false } }, 
+                scales: { 
+                    y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                } 
+            }
+        });
+
+        // --- 4. GRÁFICA DE DISPERSIÓN (Colores por desempeño + transparencia para solapamientos) ---
+        const puntosScatter = data.scatter.map(d => ({ x: parseFloat(d.x), y: parseInt(d.y) }));
+        const coloresPuntos = puntosScatter.map(p => {
+            if (p.x >= 150 && p.y >= 4) return 'rgba(0, 137, 123, 0.78)';   // Ideal: Esmeralda
+            if (p.x >= 150) return 'rgba(217, 119, 6, 0.78)';               // Alto margen: Dorado
+            return 'rgba(173, 20, 87, 0.78)';                               // Estándar: Magenta
+        });
+        const bordesPuntos = puntosScatter.map(p => {
+            if (p.x >= 150 && p.y >= 4) return '#004d40';
+            if (p.x >= 150) return '#92400e';
+            return '#880e4f';
+        });
+
+        new Chart(document.getElementById('graficaScatter'), {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Productos',
+                    data: puntosScatter,
+                    backgroundColor: coloresPuntos,
+                    borderColor: bordesPuntos,
+                    borderWidth: 2,
+                    pointRadius: 9,
+                    pointHoverRadius: 12
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                let index = ctx.dataIndex;
+                                let label = data.scatter[index].label;
+                                return `${label} (Margen: $${ctx.parsed.x}, Vendidos: ${ctx.parsed.y})`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { title: { display: true, text: 'Margen de Ganancia por Pieza ($)', font: { weight: 'bold' } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    y: { title: { display: true, text: 'Unidades Totales Vendidas', font: { weight: 'bold' } }, beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
+                }
+            }
+        });
+    })
+    .catch(err => console.error("Error cargando estadísticas:", err));
+
+    // --- LÓGICA FILTRO DE CLIENTES ---
+    document.getElementById('selectCliente').addEventListener('change', async function () {
+        const clienteId = this.value;
+        const contenedor = document.getElementById('contenedorCliente');
+        if (!clienteId) {
+            contenedor.classList.add('d-none');
+            return;
+        }
+
+        const res = await fetch(`/api/estadisticas/cliente/${clienteId}`);
+        const data = await res.json();
+
+        document.getElementById('cliTotalGastado').textContent = formatoMXN.format(data.resumen.total_gastado || 0);
+        document.getElementById('cliTicketPromedio').textContent = formatoMXN.format(data.resumen.ticket_promedio || 0);
+        document.getElementById('cliPuntos').textContent = `${data.resumen.puntos_disponibles} / ${data.resumen.puntos_usados || 0}`;
+        document.getElementById('cliConteoCompras').textContent = `${data.resumen.ventas_activas} / ${data.resumen.ventas_canceladas}`;
+
+        const tbody = document.getElementById('tablaComprasCliente');
+        tbody.innerHTML = data.compras.length
+            ? data.compras.map(v => {
+                const badgeStyle = v.estado === 'activo'
+                    ? 'background-color: #00897b; color: #fff;'
+                    : (v.estado === 'devuelto' ? 'background-color: #d97706; color: #fff;' : 'background-color: #607d8b; color: #fff;');
+                return `
+                    <tr>
+                        <td class="fw-bold" style="color: #880e4f;">#${v.id}</td>
+                        <td>${new Date(v.fecha).toLocaleDateString('es-MX')}</td>
+                        <td>${v.productos || 'Sin detalle'}</td>
+                        <td class="text-capitalize">${v.metodo_pago}</td>
+                        <td>${v.puntos_usados}</td>
+                        <td><span class="badge" style="${badgeStyle}">${v.estado}</span></td>
+                        <td class="text-end fw-bold">${formatoMXN.format(v.total)}</td>
+                    </tr>`;
+            }).join('')
+            : '<tr><td colspan="7" class="text-center text-muted">Este cliente aún no tiene compras registradas.</td></tr>';
+
+        const ulFav = document.getElementById('listaFavoritosCliente');
+        ulFav.innerHTML = data.favoritos.length
+            ? data.favoritos.map(f => `<li class="list-group-item d-flex justify-content-between align-items-center"><span>${f.nombre}</span><strong style="color: #ad1457;">${formatoMXN.format(f.precio_venta)}</strong></li>`).join('')
+            : '<li class="list-group-item text-muted">Sin favoritos guardados.</li>';
+
+        contenedor.classList.remove('d-none');
+    });
+
+    // --- LÓGICA FILTRO POR CATEGORÍA Y PRODUCTO ---
+    let chartProducto = null;
+    const selectCategoria = document.getElementById('selectCategoria');
+    const selectProducto = document.getElementById('selectProducto');
+
+    async function cargarEstadisticasProducto() {
+        const categoria = selectCategoria.value;
+        const productoId = selectProducto.value;
+
+        const res = await fetch(`/api/estadisticas/producto?categoria=${encodeURIComponent(categoria)}&productoId=${encodeURIComponent(productoId)}`);
+        const data = await res.json();
+
+        document.getElementById('prodIngresos').textContent = formatoMXN.format(data.kpis.ingresos || 0);
+        document.getElementById('prodGanancia').textContent = formatoMXN.format(data.kpis.ganancia || 0);
+        document.getElementById('prodVendidos').textContent = `${data.kpis.unidades || 0} und.`;
+        document.getElementById('prodStock').textContent = `${data.kpis.stock || 0} und.`;
+        document.getElementById('prodRating').textContent = data.kpis.rating ? `⭐ ${Number(data.kpis.rating).toFixed(1)} / 5` : 'Sin reseñas';
+        document.getElementById('prodFavoritos').textContent = data.kpis.favoritos || 0;
+
+        if (chartProducto) chartProducto.destroy();
+        chartProducto = new Chart(document.getElementById('graficaProductoDetalle'), {
+            type: 'bar',
+            data: {
+                labels: data.serie.map(s => s.dia),
+                datasets: [{
+                    label: 'Unidades Vendidas',
+                    data: data.serie.map(s => parseInt(s.unidades)),
+                    backgroundColor: '#5e35b1',
+                    hoverBackgroundColor: '#4527a0',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { 
+                    y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    selectCategoria.addEventListener('change', () => {
+        const cat = selectCategoria.value;
+        Array.from(selectProducto.options).forEach(opt => {
+            if (opt.value === 'todos') return;
+            opt.hidden = (cat !== 'todas' && opt.dataset.categoria !== cat);
+        });
+        selectProducto.value = 'todos';
+        cargarEstadisticasProducto();
+    });
+
+    selectProducto.addEventListener('change', cargarEstadisticasProducto);
+    cargarEstadisticasProducto();
+</script>
+
+<%- include('partials/footer') %>

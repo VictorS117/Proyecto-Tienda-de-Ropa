@@ -1,0 +1,161 @@
+<%- include('partials/header_tienda') %>
+
+<div class="container" style="margin-top: 120px; min-height: 70vh;">
+    <h2 class="font-beauty fw-bold mb-4" style="color: var(--rosa-fuerte, #d81b60);">Mis Devoluciones</h2>
+    <p class="text-muted mb-5">Selecciona el pedido que deseas devolver. Tu primera devolución es gratuita. 📦</p>
+
+    <% if (pedidos.length === 0) { %>
+        <div class="text-center py-5">
+            <h4 class="text-muted">No tienes pedidos disponibles para devolver.</h4>
+            <a href="/tienda" class="btn btn-dark rounded-pill px-4 mt-3">Ir de compras ✨</a>
+        </div>
+    <% } else { %>
+        <div class="row">
+            <% pedidos.forEach(pedido => { %>
+                <div class="col-12 mb-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                            <div>
+                                <span class="badge bg-dark rounded-pill px-3 py-2 me-2">Pedido #<%= pedido.id %></span>
+                                <small class="text-muted"><%= pedido.fecha %></small>
+                            </div>
+                            <h5 class="fw-bold text-success mb-0">$<%= pedido.total %></h5>
+                        </div>
+                        
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <% pedido.items.forEach(item => { %>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <img src="<%= item.foto %>" alt="img" class="rounded shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
+                                        <div class="ms-3">
+                                            <p class="mb-0 fw-bold small"><%= item.producto %></p>
+                                            <small class="text-muted">Cant: <%= item.cantidad %> | $<%= item.precio_unitario %></small>
+                                        </div>
+                                    </div>
+                                <% }) %>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <button class="btn btn-outline-danger rounded-pill fw-bold px-4" onclick="abrirModalDevolucion('<%= pedido.id %>')">
+                                    Iniciar Devolución
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>
+
+<div class="modal fade" id="modalDevolucion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h4 class="modal-title font-beauty fw-bold px-2">ARTÍCULO DEVUELTO</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="alert alert-light border rounded-3 text-muted small mb-4">
+                    <strong>Atención:</strong> Por favor, asegúrese de que todos los artículos que desea devolver se han aplicado plenamente.
+                    Su reembolso será aplicado con el mismo método de pago seleccionado en un lapso de 24 hrs despues del envio del producto, en caso de pago a través Oxxo se le reembolsará en puntos de socio.
+                    Confirme la siguiente información.
+                </div>
+                
+                <form id="formDevolucion">
+                    <input type="hidden" id="devPedidoId">
+                    
+                    <h6 class="fw-bold mb-3">1. Motivo de la devolución</h6>
+                    <select id="devMotivo" class="form-select rounded-3 mb-4" required>
+                        <option value="" disabled selected>Seleccione un motivo...</option>
+                        <option value="El producto no coincide con la descripción">El producto no coincide con la descripción</option>
+                        <option value="El material no coincide">El material no coincide con la descripción</option>
+                        <option value="Discrepancia de talla">Discrepancia de talla</option>
+                        <option value="Diferencia de color/estilo">Diferencia de color/estilo</option>
+                        <option value="Ya no lo quiero/Me arrepentí">Ya no lo quiero/Me arrepentí</option>
+                    </select>
+
+                    <h6 class="fw-bold mb-3">2. Método de Devolución</h6>
+                    <div class="card border border-2 border-dark rounded-3 mb-3 p-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="paqueteria" id="paqJT" value="J&T Express" checked>
+                            <label class="form-check-label fw-bold" for="paqJT">
+                                J&T Express <span class="text-success small ms-2">(Gratis)</span>
+                            </label>
+                            <p class="small text-muted mt-1 mb-0">La entrega requiere 3-4 días hábiles. Se generará una etiqueta de devolución en PDF.</p>
+                        </div>
+                    </div>
+                    <div class="card border rounded-3 mb-4 p-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="paqueteria" id="paqEstafeta" value="Estafeta">
+                            <label class="form-check-label fw-bold" for="paqEstafeta">
+                                Estafeta <span class="text-success small ms-2">(Gratis)</span>
+                            </label>
+                            <p class="small text-muted mt-1 mb-0">Deja tu paquete en cualquier sucursal con la guía prepagada.</p>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-dark w-100 rounded-pill py-3 fw-bold fs-5" onclick="procesarDevolucion()">
+                        Confirmar la solicitud
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function abrirModalDevolucion(id) {
+        // Inicializamos el modal dentro de la función para asegurar que el elemento exista al hacer clic
+        const modalDev = new bootstrap.Modal(document.getElementById('modalDevolucion'));
+        
+        document.getElementById('devPedidoId').value = id;
+        document.getElementById('devMotivo').value = '';
+        
+        modalDev.show();
+    }
+
+    function procesarDevolucion() {
+        const id = document.getElementById('devPedidoId').value;
+        const motivo = document.getElementById('devMotivo').value;
+        const paqueteria = document.querySelector('input[name="paqueteria"]:checked').value;
+
+        if (!motivo) {
+            Swal.fire('Atención', 'Debes seleccionar un motivo de devolución.', 'warning');
+            return;
+        }
+
+        Swal.fire({
+            title: 'Procesando...',
+            text: 'Generando guía de devolución',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+        });
+
+        fetch('/tienda/devoluciones/procesar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ venta_id: id, motivo: motivo, paqueteria: paqueteria })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Devolución Aprobada!',
+                    html: `Tu guía de <b>${paqueteria}</b> se ha generado con éxito.`,
+                    confirmButtonText: 'Descargar Guía PDF 📥',
+                    confirmButtonColor: '#000',
+                    allowOutsideClick: false
+                }).then(() => {
+                    // Abrimos el PDF en una nueva pestaña
+                    window.open(data.guia_url, '_blank');
+                    window.location.reload();
+                });
+            } else {
+                Swal.fire('Error', data.message || 'Hubo un problema.', 'error');
+            }
+        });
+    }
+</script>
+
+<%- include('partials/footer_tienda') %>

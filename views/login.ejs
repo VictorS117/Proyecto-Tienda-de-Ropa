@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Fashion Beauty</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/global.css">
+    <% if (typeof estilo_extra !== 'undefined') { %>
+        <link rel="stylesheet" href="/<%= estilo_extra %>">
+    <% } %>
+</head>
+<body class="login-bg">
+
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <img src="/Imagenes/logo.png" alt="Logo Fashion Beauty" width="80" class="logo-redondeado mb-3 shadow-sm bg-white">
+            <h2 class="font-beauty">Bienvenida</h2>
+            <p class="text-muted small">Ingresa tus credenciales para continuar</p>
+        </div>
+
+        <form action="/login" method="POST">
+            <div class="form-floating mb-3">
+                <input type="text" name="username" class="form-control" id="floatingUser" placeholder="Usuario" autocomplete="off" required>
+                <label for="floatingUser">👤 Usuario</label>
+            </div>
+            
+            <div class="form-floating mb-4">
+                <input type="password" name="password" class="form-control" id="floatingPassword" placeholder="Contraseña" required>
+                <label for="floatingPassword">🔒 Contraseña</label>
+            </div>
+            
+            <button type="submit" class="btn btn-fashion w-100 rounded-pill py-3 fw-bold fs-5">
+                Entrar a la Tienda
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <a href="#" data-bs-toggle="modal" data-bs-target="#modalRecuperar" style="color: #d81b60; font-size: 0.9rem; text-decoration: none;">
+                ¿Tienes problemas para entrar a tu cuenta?
+            </a>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalRecuperar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Recuperar Contraseña</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="/login/recuperar" method="POST">
+                    <div class="modal-body">
+                        <p class="small text-muted">Ingresa tu usuario y te enviaremos una nueva contraseña a tu correo registrado.</p>
+                        <input type="text" name="username" class="form-control" placeholder="Nombre de usuario" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="submit" class="btn btn-primary">Enviar nueva contraseña</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Acceso Denegado',
+                    text: 'El usuario o la contraseña son incorrectos.',
+                    confirmButtonColor: '#ff6b81'
+                });
+            });
+        </script>
+    <% } %>
+</body>
+</html>

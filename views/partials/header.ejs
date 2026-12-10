@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion Beauty - Sistema de Gestión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/global.css">
+    
+    <script>
+        const temaGuardado = localStorage.getItem('tema-fashion') || 'light';
+        document.documentElement.setAttribute('data-bs-theme', temaGuardado);
+    </script>
+
+    <% if (typeof estilo_extra !== 'undefined') { %>
+        <link rel="stylesheet" href="/<%= estilo_extra %>">
+    <% } %>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg py-3 navbar-gradient">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <img src="/Imagenes/logo.png" alt="Logo" width="50" height="50" class="logo-redondeado me-2 bg-white">
+            <span class="font-beauty fs-3 text-body">Fashion Beauty</span>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <% if (loggedin) { %>
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 text-center ms-lg-5 gap-3">
+                    
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-menu px-2 fw-medium" href="<%= rol === 'admin' ? '/admin/dashboard' : '/vendedor/dashboard' %>">🏠 Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-menu px-2 fw-medium" href="/inventario">📦 Inventario</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-menu px-2 fw-medium" href="/clientes">💎 Clientes</a>
+                    </li>
+                    <li class="nav-item"></li>
+                        <a href="/empleados" class="nav-link nav-link-menu px-2 fw-medium">👥 Empleados</a>
+                    <% if (rol === 'admin') { %>
+                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-menu px-2 fw-medium" href="/historial">📜 Historial</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-menu px-2 fw-medium" href="/finanzas">📊 Finanzas</a>
+                    </li>
+                    <% } %>
+
+                </ul>
+
+                <ul class="navbar-nav ms-auto text-center">
+                    <li class="nav-item dropdown d-flex align-items-center justify-content-center">
+                        <img src="https://ui-avatars.com/api/?name=<%= nombre %>&background=fff9fb&color=f06292&rounded=true&bold=true" alt="Avatar" width="40" height="40" class="shadow-sm border border-white">
+                        
+                        <a class="nav-link dropdown-toggle fw-bold ms-2 text-body" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Hola, <%= nombre %>
+                        </a>
+                        
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2" style="border-radius: 15px;">
+                            <li><span class="dropdown-item-text small text-muted text-uppercase fw-bold"><%= rol %></span></li>
+                            <li><hr class="dropdown-divider opacity-25"></li>
+                            <li><a class="dropdown-item py-2" href="#">⚙️ Mi Perfil</a></li>
+                            
+                            <li><a class="dropdown-item py-2 fw-medium" href="#" id="btnModoOscuro">🌙 Modo Oscuro</a></li>
+                            
+                            <li><hr class="dropdown-divider opacity-25"></li>
+                            <li><a class="dropdown-item py-2 text-danger fw-bold" href="/logout">🚪 Cerrar Sesión</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            <% } %>
+        </div>
+    </div>
+</nav>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Obtenemos la ruta para el subrayado activo
+        const rutaActual = window.location.pathname;
+        const enlaces = document.querySelectorAll('.nav-link-menu');
+        enlaces.forEach(enlace => {
+            if (enlace.getAttribute('href') === rutaActual) {
+                enlace.classList.add('active-menu');
+            }
+        });
+
+        // --- LÓGICA DEL MODO OSCURO ---
+        const btnModoOscuro = document.getElementById('btnModoOscuro');
+        const htmlTag = document.documentElement;
+
+        if (htmlTag.getAttribute('data-bs-theme') === 'dark') {
+            btnModoOscuro.innerHTML = '☀️ Modo Claro';
+        }
+
+        btnModoOscuro.addEventListener('click', function(e) {
+            e.preventDefault(); 
+            
+            const temaActual = htmlTag.getAttribute('data-bs-theme');
+            const nuevoTema = temaActual === 'light' ? 'dark' : 'light';
+            
+            htmlTag.setAttribute('data-bs-theme', nuevoTema);
+            localStorage.setItem('tema-fashion', nuevoTema);
+            btnModoOscuro.innerHTML = nuevoTema === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
+        });
+    });
+</script>

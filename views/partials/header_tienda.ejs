@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda | Fashion Beauty</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/global.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .navbar-glass {
+            background: rgba(255, 255, 255, 0.5) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .hero-banner {
+            background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop') center/cover;
+            background-attachment: fixed;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        }
+        .btn-filter.active {
+            background-color: var(--rosa-fuerte);
+            color: white;
+            border-color: var(--rosa-fuerte);
+        }
+        .cart-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            transform: translate(25%, -25%);
+        }
+        .nav-link-hover {
+            position: relative;
+            display: inline-block;
+            transition: color 0.3s ease;
+        }
+        .nav-link-hover::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            display: block;
+            margin-top: 2px;
+            right: 0;
+            background: var(--rosa-fuerte, #ff6b81);
+            transition: width 0.3s ease, left 0.3s ease;
+        }
+        .nav-link-hover:hover {
+            color: var(--rosa-fuerte, #ff6b81) !important;
+        }
+        .nav-link-hover:hover::after {
+            width: 100%;
+            left: 0;
+        }
+        .link-empleado {
+            transition: color 0.3s ease;
+        }
+        .link-empleado:hover {
+            color: var(--rosa-fuerte, #ff6b81) !important;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<% 
+let avatarColor = '#f06292'; // Rosa por defecto
+if (typeof nombre !== 'undefined' && nombre) {
+    let hash = 0;
+    for (let i = 0; i < nombre.length; i++) {
+        hash = nombre.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    let hue = Math.abs(hash % 360);
+    avatarColor = `hsl(${hue}, 65%, 70%)`; // Genera un color pastel único basado en el nombre
+}
+%>
+
+<nav class="navbar navbar-expand-lg py-3 fixed-top navbar-glass">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/tienda">
+            <img src="/Imagenes/logo.png" alt="Logo" width="40" height="40" class="me-2 rounded-circle bg-white">
+            <span class="font-beauty fs-4 text-dark">Fashion Beauty</span>
+        </a>
+        
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navTienda">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navTienda">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fw-medium">
+                <li class="nav-item"><a class="nav-link text-dark fw-bold nav-link-hover" href="/tienda#catalogo">Catálogo</a></li>
+                <li class="nav-item"><a class="nav-link text-dark fw-bold nav-link-hover" href="#">Novedades</a></li>
+                <li class="nav-item"><a class="nav-link text-dark fw-bold nav-link-hover" href="#">Contacto</a></li>
+            </ul>
+            
+            <div class="d-flex align-items-center gap-3">
+                <% if (typeof loggedin !== 'undefined' && loggedin) { %>
+                    
+                    <% if (rol === 'cliente') { %>
+                        <div class="dropdown">
+                            <a href="#" class="text-dark fw-bold text-decoration-none dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
+                                
+                                <div class="d-flex align-items-center justify-content-center me-2 shadow-sm border border-2 border-white" 
+                                     style="width: 36px; height: 36px; border-radius: 50%; background-color: <%= avatarColor %>; overflow: hidden;">
+                                    <svg viewBox="0 0 24 24" fill="white" style="width: 26px; height: 26px; margin-top: 10px;">
+                                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                    </svg>
+                                </div>
+                                
+                                Hola, <%= nombre.split(' ')[0] %>
+                            </a>
+<ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3" style="border-radius: 15px;">
+<li class="px-3 py-2 text-center border-bottom">
+        <small class="text-muted d-block">Mis Puntos</small>
+        <strong class="text-success fs-5"><%= typeof puntos !== 'undefined' ? puntos : 0 %> pts</strong>
+        <span class="d-block mt-1 text-muted" style="font-size: 0.85rem;">1 punto = 0.5 mxn</span>
+    </li>
+    <li><a class="dropdown-item py-2" href="/tienda/mis-pedidos">📦 Mis Pedidos</a></li>
+    <li><a class="dropdown-item py-2" href="/tienda/devoluciones">🔙 Mis Devoluciones</a></li>
+    <li><a class="dropdown-item py-2 text-danger" href="/logout">🚪 Cerrar Sesión</a></li>
+</ul>
+                        </div>
+                    <% } else { %>
+                        <a href="<%= rol === 'admin' ? '/admin/dashboard' : '/vendedor/dashboard' %>" class="btn btn-sm btn-dark rounded-pill px-3 fw-bold shadow-sm">
+                            ⚙️ Mi Panel
+                        </a>
+                    <% } %>
+
+                <% } else { %>
+                    <a href="#" class="text-dark small text-decoration-none fw-bold link-empleado" data-bs-toggle="modal" data-bs-target="#modalLoginCliente">Iniciar Sesión</a>
+                    <span class="text-muted">|</span>
+                    <a href="/login" class="text-muted small text-decoration-none fw-bold link-empleado">Soy Empleado</a>
+                <% } %>
+
+                <button class="btn btn-light position-relative border rounded-circle p-2 shadow-sm ms-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#carritoOffcanvas">
+                    🛒
+                    <span id="contadorCarrito" class="position-absolute badge rounded-pill bg-danger cart-badge">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="modal fade" id="modalLoginCliente" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <div class="text-center mb-4">
+                    <h3 class="font-beauty fw-bold">Bienvenida</h3>
+                    <p class="text-muted small">Ingresa a tu cuenta Fashion Beauty</p>
+                </div>
+                <form action="/tienda/login" method="POST">
+                    <div class="form-floating mb-3">
+                        <input type="email" name="correo" class="form-control rounded-pill px-4" id="loginCorreo" placeholder="Correo" required>
+                        <label for="loginCorreo" class="px-4">Correo Electrónico</label>
+                    </div>
+                    
+                    <div class="input-group mb-4 shadow-sm" style="border-radius: 50px;">
+                        <span class="input-group-text bg-white border-end-0 px-2.5 text-muted" style="border: 1px solid #dee2e6; border-top-left-radius: 50px; border-bottom-left-radius: 50px; font-size: 0.85rem; font-weight: 500;">
+                            MX +52
+                        </span>
+                        <div class="form-floating flex-grow-1">
+                            <input type="tel" name="telefono" class="form-control border-start-0" id="loginTel" placeholder="Teléfono" pattern="[0-9]{10}" maxlength="10" minlength="10" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" style="border-top-right-radius: 50px; border-bottom-right-radius: 50px;">
+                            <label for="loginTel">Teléfono (10 dígitos)</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-fashion w-100 rounded-pill py-2 fw-bold">Entrar</button>
+                </form>
+                <div class="text-center mt-3">
+                    <small class="text-muted d-block mb-2">¿No tienes cuenta? <a href="#" class="text-decoration-none fw-bold" data-bs-toggle="modal" data-bs-target="#modalRegistroCliente" style="color: var(--rosa-fuerte);">Regístrate aquí</a></small>
+                    <small><a href="#" class="text-decoration-none text-muted fw-medium" data-bs-toggle="modal" data-bs-target="#modalRecuperarOpciones">¿Tienes problemas para entrar a tu cuenta?</a></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalRegistroCliente" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <div class="text-center mb-4">
+                    <h3 class="font-beauty fw-bold">Únete al Club ✨</h3>
+                    <p class="text-muted small">Acumula puntos y accede a ofertas exclusivas.</p>
+                </div>
+                <form action="/tienda/registro" method="POST">
+                    <div class="form-floating mb-3">
+                        <input type="text" name="nombre_completo" class="form-control rounded-pill px-4" id="regNombre" placeholder="Nombre" required>
+                        <label for="regNombre" class="px-4">Nombre Completo</label>
+                    </div>
+                    
+                    <div class="input-group mb-3 shadow-sm" style="border-radius: 50px;">
+                        <span class="input-group-text bg-white border-end-0 px-3 text-muted" style="border: 1px solid #dee2e6; border-top-left-radius: 50px; border-bottom-left-radius: 50px; font-size: 0.85rem; font-weight: 500;">
+                            MX +52
+                        </span>
+                        <div class="form-floating flex-grow-1">
+                            <input type="tel" name="telefono" class="form-control border-start-0" id="regTel" placeholder="Teléfono" pattern="[0-9]{10}" maxlength="10" minlength="10" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" style="border-top-right-radius: 50px; border-bottom-right-radius: 50px;">
+                            <label for="regTel">Teléfono (10 dígitos)</label>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-4">
+                        <input type="email" name="correo" class="form-control rounded-pill px-4" id="regCorreo" placeholder="Correo" required>
+                        <label for="regCorreo" class="px-4">✉️ Correo Electrónico</label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-dark w-100 rounded-pill py-2 fw-bold">Crear Cuenta</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalRecuperarOpciones" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4 text-center">
+                <h4 class="font-beauty fw-bold mb-2">Recuperación</h4>
+                <p class="text-muted small mb-4">¿Con qué dato tienes problemas?</p>
+                <button class="btn btn-outline-dark w-100 rounded-pill py-2 mb-3 fw-bold" data-bs-target="#modalValidarParaCorreo" data-bs-toggle="modal">✉️ Olvidé mi Correo</button>
+                <button class="btn btn-outline-dark w-100 rounded-pill py-2 fw-bold" data-bs-target="#modalValidarParaTel" data-bs-toggle="modal">📱 Olvidé mi Teléfono</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalValidarParaCorreo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <div class="text-center mb-4">
+                    <h4 class="font-beauty fw-bold">Verificar Identidad</h4>
+                    <p class="text-muted small">Por seguridad, confirma tus datos actuales.</p>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control rounded-pill px-4" id="valCorreoNombre" placeholder="Nombre Completo">
+                    <label class="px-4">👤 Nombre Completo</label>
+                </div>
+                <div class="form-floating mb-4">
+                    <input type="tel" class="form-control rounded-pill px-4" id="valCorreoTel" placeholder="Teléfono" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                    <label class="px-4">Teléfono Registrado</label>
+                </div>
+                <button type="button" class="btn btn-fashion w-100 rounded-pill py-2 fw-bold text-white" onclick="validarRecuperacion('correo')">Siguiente</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevoCorreo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-body px-4 py-5">
+                <div class="text-center mb-4">
+                    <h4 class="font-beauty fw-bold text-success">¡Identidad Confirmada!</h4>
+                    <p class="text-muted small">Ingresa el nuevo correo que usarás a partir de ahora.</p>
+                </div>
+                <form action="/tienda/recuperar/actualizar-correo" method="POST">
+                    <input type="hidden" name="cliente_id" id="hiddenClienteIdCorreo">
+                    <div class="form-floating mb-4">
+                        <input type="email" name="nuevo_correo" class="form-control rounded-pill px-4" placeholder="Nuevo Correo" required>
+                        <label class="px-4">✉️ Nuevo Correo</label>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-bold">Actualizar Correo</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalValidarParaTel" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <div class="text-center mb-4">
+                    <h4 class="font-beauty fw-bold">Verificar Identidad</h4>
+                    <p class="text-muted small">Por seguridad, confirma tus datos actuales.</p>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control rounded-pill px-4" id="valTelNombre" placeholder="Nombre Completo">
+                    <label class="px-4">👤 Nombre Completo</label>
+                </div>
+                <div class="form-floating mb-4">
+                    <input type="email" class="form-control rounded-pill px-4" id="valTelCorreo" placeholder="Correo">
+                    <label class="px-4">✉️ Correo Registrado</label>
+                </div>
+                <button type="button" class="btn btn-dark w-100 rounded-pill py-2 fw-bold" onclick="validarRecuperacion('telefono')">Siguiente</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevoTel" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-body px-4 py-5">
+                <div class="text-center mb-4">
+                    <h4 class="font-beauty fw-bold text-success">¡Identidad Confirmada!</h4>
+                    <p class="text-muted small">Ingresa el nuevo número de acceso a tu cuenta.</p>
+                </div>
+                <form action="/tienda/recuperar/actualizar-tel" method="POST">
+                    <input type="hidden" name="cliente_id" id="hiddenClienteIdTel">
+                    <div class="input-group mb-4 shadow-sm" style="border-radius: 50px;">
+                        <span class="input-group-text bg-white border-end-0 px-3 text-muted" style="border: 1px solid #dee2e6; border-top-left-radius: 50px; border-bottom-left-radius: 50px; font-size: 0.85rem; font-weight: 500;">
+                            MX +52
+                        </span>
+                        <div class="form-floating flex-grow-1">
+                            <input type="tel" name="nuevo_telefono" class="form-control border-start-0" placeholder="Nuevo Teléfono" pattern="[0-9]{10}" maxlength="10" minlength="10" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" style="border-top-right-radius: 50px; border-bottom-right-radius: 50px;">
+                            <label> Nuevo Teléfono</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-bold">Actualizar Teléfono</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Lógica para validar de forma invisible antes de pedir el dato nuevo
+    async function validarRecuperacion(tipo) {
+        let nombre, dato;
+        if(tipo === 'correo') {
+            nombre = document.getElementById('valCorreoNombre').value;
+            dato = document.getElementById('valCorreoTel').value;
+        } else {
+            nombre = document.getElementById('valTelNombre').value;
+            dato = document.getElementById('valTelCorreo').value;
+        }
+
+        if(!nombre || !dato) {
+            return Swal.fire('Atención', 'Por favor completa todos los campos de seguridad.', 'warning');
+        }
+
+        try {
+            const res = await fetch('/tienda/recuperar/validar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ tipo, nombre, dato })
+            });
+            const data = await res.json();
+
+            if(data.success) {
+                // Cerramos el modal de validación y abrimos el formulario final
+                if(tipo === 'correo') {
+                    document.getElementById('hiddenClienteIdCorreo').value = data.cliente_id;
+                    bootstrap.Modal.getInstance(document.getElementById('modalValidarParaCorreo')).hide();
+                    new bootstrap.Modal(document.getElementById('modalNuevoCorreo')).show();
+                } else {
+                    document.getElementById('hiddenClienteIdTel').value = data.cliente_id;
+                    bootstrap.Modal.getInstance(document.getElementById('modalValidarParaTel')).hide();
+                    new bootstrap.Modal(document.getElementById('modalNuevoTel')).show();
+                }
+            } else {
+                Swal.fire('No coincide', 'Los datos ingresados no coinciden con ninguna cuenta de nuestro sistema. Verifica mayúsculas y espacios.', 'error');
+            }
+        } catch (err) {
+            Swal.fire('Error', 'Hubo un problema de conexión. Intenta de nuevo.', 'error');
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        if (urlParams.has('errorLogin')) {
+            Swal.fire({
+                icon: 'error',
+                title: 'No pudimos encontrarte',
+                text: 'El correo o el teléfono son incorrectos.',
+                confirmButtonColor: '#ff6b81'
+            });
+            window.history.replaceState({}, document.title, "/tienda");
+        }
+        
+        if (urlParams.has('registroExitoso')) {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Bienvenida al club! 🎉',
+                text: 'Tu cuenta fue creada con éxito. Ya puedes iniciar sesión.',
+                confirmButtonColor: '#28a745'
+            });
+            window.history.replaceState({}, document.title, "/tienda");
+        }
+
+        if (urlParams.has('errorRegistro')) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Oops...',
+                text: 'Parece que ese correo o teléfono ya están registrados.',
+                confirmButtonColor: '#ff6b81'
+            });
+            window.history.replaceState({}, document.title, "/tienda");
+        }
+
+        if (urlParams.has('updateExitoso')) {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Actualización Exitosa!',
+                text: 'Tus datos se actualizaron correctamente y enviamos un correo de confirmación. Por favor vuelve a iniciar sesión.',
+                confirmButtonColor: '#28a745'
+            });
+            window.history.replaceState({}, document.title, "/tienda");
+        }
+    });
+</script>
+</body>
+</html>

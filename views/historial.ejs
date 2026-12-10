@@ -1,0 +1,142 @@
+<%- include('partials/header') %>
+
+<style>
+@media print {
+    /* 1. Ocultar la barra de navegación, menús, botones y el pie de página */
+    nav, header, footer, button, select, form {
+        display: none !important;
+    }
+    
+    /* 2. Dejar la hoja completamente limpia y blanca */
+    body { 
+        background: white !important; 
+    }
+    .card { 
+        box-shadow: none !important; 
+        border: none !important; 
+    }
+    
+    /* 3. Aprovechar todo el ancho de la hoja */
+    .container { 
+        max-width: 100% !important; 
+        width: 100% !important; 
+        margin: 0 !important; 
+        padding: 0 !important; 
+    }
+
+    /* 4. Ocultar la columna de "Acciones" (la número 7) porque en papel no sirven los botones */
+    table th:nth-child(7), 
+    table td:nth-child(7) { 
+        display: none !important; 
+    }
+
+    /* 5. Asegurar que los bordes de la tabla se impriman en color negro/gris */
+    .table { border-collapse: collapse !important; }
+    .table th, .table td { 
+        border: 1px solid #dee2e6 !important; 
+        color: black !important;
+    }
+}
+</style>
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="font-beauty">📜 Historial de Ventas</h2>
+        
+        <div class="d-flex gap-2">
+            <select id="filtroEstado" class="form-select rounded-pill shadow-sm" onchange="filtrarTabla()" style="cursor: pointer; min-width: 200px;">
+                <option value="todos">📊 Todos los Estados</option>
+                <option value="completada">✅ Completadas</option>
+                <option value="cancelada">❌ Canceladas</option>
+                <option value="devuelta">⚠️ Devueltas</option>
+            </select>
+            
+            <button class="btn btn-outline-secondary rounded-pill shadow-sm" onclick="window.print()">🖨️ Imprimir Reporte</button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0" style="border-radius: 15px;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Folio</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Vendedor</th>
+                        <th>Estado</th> 
+                        <th class="text-end">Total</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaVentas">
+                    <% if (ventas && ventas.length > 0) { %>
+                        <% ventas.forEach(v => { %>
+                            <tr class="fila-venta" data-estado="<%= v.estado === 'cancelado' ? 'cancelada' : (v.estado === 'devuelto' ? 'devuelta' : 'completada') %>">
+                                <td class="fw-bold">#<%= v.id %></td>
+                                <td><%= v.fecha_formateada %></td>
+                                <td><%= v.cliente || 'Público General' %></td>
+                                <td><%= v.vendedor %></td>
+                                <td>
+                                    <% if (v.estado === 'cancelado') { %>
+                                        <span class="badge bg-danger rounded-pill">Cancelada</span>
+                                    <% } else if (v.estado === 'devuelto') { %>
+                                        <span class="badge bg-warning text-dark rounded-pill">Devuelta</span>
+                                    <% } else { %>
+                                        <span class="badge bg-success rounded-pill">Completada</span>
+                                    <% } %>
+                                </td>
+                                <td class="text-end fw-bold text-primary">$<%= v.total %></td>
+                                <td class="text-center">
+                                    <a href="/ventas/ticket/<%= v.id %>" target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-3 me-1" title="Ver Ticket">
+                                        📄 Ticket
+                                    </a>
+                                    
+                                    <% if (rol === 'admin') { %>
+                                    </form>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr id="filaVacia">
+                            <td colspan="7" class="text-center py-4 text-muted">No hay ventas registradas en el historial.</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- FUNCIÓN PARA EL FILTRO INSTANTÁNEO ---
+function filtrarTabla() {
+    const filtro = document.getElementById('filtroEstado').value;
+    const filas = document.querySelectorAll('.fila-venta');
+    let visibles = 0;
+
+    filas.forEach(fila => {
+        const estado = fila.getAttribute('data-estado');
+        
+        if (filtro === 'todos' || estado === filtro) {
+            fila.style.display = ''; // Muestra la fila
+            visibles++;
+        } else {
+            fila.style.display = 'none'; // Oculta la fila
+        }
+    });
+
+    // Pequeño truco: si el filtro oculta todo, mostramos un mensaje
+    let filaVacia = document.getElementById('filaVaciaFiltro');
+    if (visibles === 0 && filas.length > 0) {
+        if (!filaVacia) {
+            document.getElementById('tablaVentas').insertAdjacentHTML('beforeend', '<tr id="filaVaciaFiltro"><td colspan="7" class="text-center py-4 text-muted">No hay resultados para este filtro.</td></tr>');
+        }
+    } else if (filaVacia) {
+        filaVacia.remove();
+    }
+}
+</script>
+
+<%- include('partials/footer') %>

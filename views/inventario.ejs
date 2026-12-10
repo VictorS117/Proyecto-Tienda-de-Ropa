@@ -1,0 +1,232 @@
+<%- include('partials/header') %>
+
+<script src="https://unpkg.com/panzoom@9.4.0/dist/panzoom.min.js"></script>
+
+<div class="container mt-5 mb-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="font-beauty mb-0">📦 Inventario de Productos</h2>
+            <p class="text-muted mt-1">Gestiona la ropa, accesorios y stock de tu tienda</p>
+        </div>
+        
+        <% if (rol === 'admin') { %>
+        <a href="/inventario/nuevo" class="btn btn-fashion rounded-pill px-4 shadow-sm fw-bold">
+            + Nuevo Producto
+        </a>
+        <% } %>
+    </div>
+
+    <div class="card shadow-sm border-0" style="border-radius: 20px;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background-color: var(--crema);">
+                        <tr class="text-muted small text-uppercase">
+                            <th class="ps-4 py-3 rounded-top-left">SKU</th>
+                            <th class="py-3 text-center">Foto</th>
+                            <th class="py-3">Prenda</th>
+                            <th class="py-3">Detalles</th>
+                            <th class="py-3 text-center">Categoría</th>
+                            <th class="py-3 text-center">Stock</th>
+                            <th class="py-3">Precio Venta</th>
+                            
+                            <% if (rol === 'admin') { %>
+                            <th class="pe-4 py-3 text-end rounded-top-right">Acciones</th>
+                            <% } %>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                        <% if (typeof productos !== 'undefined' && productos.length > 0) { %>
+                            
+                            <% productos.forEach(producto => { %>
+                                <tr>
+                                    <td class="ps-4">
+                                        <span class="badge bg-light text-dark border"><%= producto.sku %></span>
+                                    </td>
+                                    <td class="text-center">
+                                        <img src="<%= producto.foto %>" alt="Foto" width="50" height="50" 
+                                             class="shadow-sm border" 
+                                             style="object-fit: cover; border-radius: 10px; cursor: pointer; transition: transform 0.2s;" 
+                                             onclick="abrirFotoGrande('<%= producto.foto %>', '<%= producto.nombre %>')"
+                                             onmouseover="this.style.transform='scale(1.1)'" 
+                                             onmouseout="this.style.transform='scale(1)'"
+                                             title="Ver imagen completa">
+                                    </td>
+                                    <td>
+                                        <strong class="text-dark"><%= producto.nombre %></strong><br>
+                                        <small class="text-muted text-truncate d-inline-block" style="max-width: 150px;"><%= producto.descripcion_corta %></small>
+                                    </td>
+                                    <td>
+                                        <span class="small text-muted">Talla: <strong><%= producto.talla %></strong> | Color: <%= producto.color %></span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge" style="background-color: var(--rosa-pastel); color: var(--rosa-fuerte);">
+                                            <%= producto.categoria %>
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <% if (producto.stock <= 3) { %>
+                                            <span class="text-danger fw-bold"><%= producto.stock %> <span class="small">⚠️</span></span>
+                                        <% } else { %>
+                                            <span class="text-success fw-bold"><%= producto.stock %></span>
+                                        <% } %>
+                                    </td>
+                                    <td class="fw-bold" style="color: var(--texto);">
+                                        $<%= producto.precio_venta %>
+                                    </td>
+                                    
+                                    <% if (rol === 'admin') { %>
+                                    <td class="pe-4 text-end">
+                                        <button class="btn btn-sm btn-outline-secondary rounded-circle" type="button" data-bs-toggle="collapse" data-bs-target="#editar-<%= producto.id %>" aria-expanded="false" title="Editar">✏️</button>
+                                        
+                                        <form action="/inventario/eliminar/<%= producto.id %>" method="POST" class="d-inline" id="form-borrar-prod-<%= producto.id %>">
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-circle ms-1" title="Eliminar" onclick="confirmarBorradoProducto('<%= producto.id %>')">🗑️</button>
+                                        </form>
+                                    </td>
+                                    <% } %>
+                                </tr>
+
+                                <% if (rol === 'admin') { %>
+                                <tr class="collapse" id="editar-<%= producto.id %>">
+                                    <td colspan="8" class="p-0 border-0">
+                                        <div class="card card-body bg-light m-2 border border-secondary shadow-inner" style="border-radius: 15px;">
+                                            <h6 class="text-primary mb-3 fw-bold">✏️ Edición Completa: <%= producto.sku %></h6>
+                                            
+                                            <form action="/inventario/editar/<%= producto.id %>" method="POST" enctype="multipart/form-data">
+                                                <input type="hidden" name="foto_actual" value="<%= producto.foto %>">
+
+                                                <div class="row g-2 mb-3">
+                                                    <div class="col-md-3">
+                                                        <label class="form-label small fw-bold mb-0 text-dark">Nombre</label>
+                                                        <input type="text" name="nombre" class="form-control form-control-sm" value="<%= producto.nombre %>" required>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label class="form-label small fw-bold mb-0 text-dark">Descripción</label>
+                                                        <input type="text" name="descripcion_corta" class="form-control form-control-sm" value="<%= producto.descripcion_corta %>">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label small fw-bold mb-0 text-dark">Categoría</label>
+                                                        <select name="categoria" class="form-select form-select-sm">
+                                                            <option value="Blusas" <%= producto.categoria === 'Blusas' ? 'selected' : '' %>>Blusas</option>
+                                                            <option value="Vestidos" <%= producto.categoria === 'Vestidos' ? 'selected' : '' %>>Vestidos</option>
+                                                            <option value="Pantalones" <%= producto.categoria === 'Pantalones' ? 'selected' : '' %>>Pantalones</option>
+                                                            <option value="Accesorios" <%= producto.categoria === 'Accesorios' ? 'selected' : '' %>>Accesorios</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label small fw-bold mb-0 text-dark">Talla</label>
+                                                        <input type="text" name="talla" class="form-control form-control-sm" value="<%= producto.talla %>" required>
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label small fw-bold mb-0 text-dark">Color</label>
+                                                        <input type="text" name="color" class="form-control form-control-sm" value="<%= producto.color %>" required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row g-2 mb-3">
+                                                    <div class="col-md-2">
+                                                        <label class="form-label small fw-bold mb-0 text-dark">Precio Compra ($)</label>
+                                                        <input type="number" step="0.01" name="precio_compra" class="form-control form-control-sm" value="<%= producto.precio_compra %>" required>
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label small fw-bold mb-0 text-dark">Precio Venta ($)</label>
+                                                        <input type="number" step="0.01" name="precio_venta" class="form-control form-control-sm" value="<%= producto.precio_venta %>" required>
+                                                    </div>
+                                                    <div class="col-md-1">
+                                                        <label class="form-label small fw-bold mb-0 text-dark">Stock</label>
+                                                        <input type="number" name="stock" class="form-control form-control-sm" value="<%= producto.stock %>" required>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label class="form-label small fw-bold mb-0 text-dark">Tags (Etiquetas)</label>
+                                                        <input type="text" name="tags" class="form-control form-control-sm" value="<%= producto.tags %>" placeholder="verano, oferta...">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small fw-bold mb-0 text-dark">Cambiar Foto (Opcional)</label>
+                                                        <input type="file" name="foto_nueva" class="form-control form-control-sm" accept="image/*">
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="d-flex justify-content-end gap-2 border-top pt-2">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-bs-toggle="collapse" data-bs-target="#editar-<%= producto.id %>">Cancelar</button>
+                                                    <button type="submit" class="btn btn-sm btn-primary rounded-pill fw-bold">💾 Guardar Cambios</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <% } %>
+                            <% }) %>
+
+                        <% } else { %>
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <div class="fs-1 mb-3">👗</div>
+                                        <h5>Tu inventario está vacío</h5>
+                                        <p class="small">No se encontraron productos. Haz clic en "Nuevo Producto" para comenzar.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalVisorFoto" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
+        <div class="modal-content bg-transparent border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0 d-flex justify-content-end p-2">
+                <button type="button" class="btn-close btn-close-white bg-dark rounded-circle" data-bs-dismiss="modal" aria-label="Cerrar" style="opacity: 0.8;"></button>
+            </div>
+            <div class="modal-body text-center p-0 overflow-hidden" style="border-radius: 20px;">
+                <div id="contenedorZoom" class="bg-dark rounded shadow-inner" style="width: 100%; height: 75vh; cursor: move; border: 4px solid white;">
+                    <img id="imagenGigante" src="" alt="Prenda" class="img-fluid" style="height: 100%; width: 100%; object-fit: contain;">
+                </div>
+                <div class="bg-white p-3 rounded-bottom" style="margin-top: -5px; position: relative; z-index: 10;">
+                    <h4 id="tituloFotoGigante" class="text-dark fw-bold mb-1"></h4>
+                    <p class="small text-muted mb-0">💡 Usa la rueda del ratón o dos dedos para hacer zoom. Arrastra la imagen.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var currentPanzoomInstance = null;
+    function abrirFotoGrande(rutaImagen, nombrePrenda) {
+        document.getElementById('imagenGigante').src = rutaImagen;
+        document.getElementById('tituloFotoGigante').innerText = nombrePrenda;
+        var visorModal = new bootstrap.Modal(document.getElementById('modalVisorFoto'));
+        visorModal.show();
+        var elementoImagen = document.getElementById('imagenGigante');
+        currentPanzoomInstance = panzoom(elementoImagen, { maxZoom: 5, minZoom: 1, bounds: true, boundsPadding: 0.1 });
+    }
+    document.getElementById('modalVisorFoto').addEventListener('hidden.bs.modal', function () {
+        if (currentPanzoomInstance) { currentPanzoomInstance.dispose(); currentPanzoomInstance = null; }
+    });
+
+    // --- NUEVO: ALERTA SWEETALERT PARA BORRAR PRODUCTO ---
+    function confirmarBorradoProducto(id) {
+        Swal.fire({
+            title: '¿Eliminar producto?',
+            text: "Esta acción borrará la prenda del sistema y no se puede deshacer.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545', 
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('form-borrar-prod-' + id).submit();
+            }
+        });
+    }
+</script>
+
+<%- include('partials/footer') %>

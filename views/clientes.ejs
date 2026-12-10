@@ -1,0 +1,113 @@
+<%- include('partials/header') %>
+
+<div class="container mt-5 mb-5">
+<div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="font-beauty mb-0">Club de Clientes</h2>
+            <p class="text-muted mb-0">Fidelización venta: $10 MXN = 1 Punto ✨</p>
+            <p class="text-muted mt-1 mb-0">Fidelización compra: $0.5 MXN = 1 Punto ✨</p>
+        </div>
+        <button class="btn btn-fashion rounded-pill px-4 shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalNuevoCliente">
+            + Registrar Cliente
+        </button>
+    </div>
+
+    <div class="row">
+        <% if (clientes && clientes.length > 0) { %>
+            <% clientes.forEach(cliente => { %>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge bg-dark rounded-pill px-3">ID #<%= cliente.id %></span>
+                                <div class="text-end">
+                                    <span class="d-block small text-muted text-uppercase fw-bold" style="font-size: 0.6rem;">Puntos Recompensa</span>
+                                    <span class="fs-4 fw-bold" style="color: var(--rosa-fuerte);">✨ <%= cliente.puntos_acumulados %></span>
+                                </div>
+                            </div>
+
+                            <h5 class="fw-bold mb-1 text-dark"><%= cliente.nombre_completo %></h5>
+                            <p class="text-muted small mb-3">
+                                📱 <%= cliente.telefono %><br>
+                                📧 <%= cliente.correo || 'Sin correo registrado' %>
+                            </p>
+
+                            <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                                <small class="text-muted">📅 <%= cliente.fecha_corta %></small>
+                                <div class="d-flex">
+                                    <button class="btn btn-sm btn-outline-secondary rounded-circle me-1" data-bs-toggle="modal" data-bs-target="#modalEditar<%= cliente.id %>">✏️</button>
+                                    
+                                    <% if (rol === 'admin') { %>
+                                        <form action="/clientes/eliminar/<%= cliente.id %>" method="POST" onsubmit="return confirm('¿Seguro que quieres borrar este cliente? Perderá todos sus puntos acumulados.');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle">🗑️</button>
+                                        </form>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="modalEditar<%= cliente.id %>" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg" style="border-radius: 25px;">
+                            <div class="modal-body p-4">
+                                <h4 class="font-beauty fw-bold text-center mb-4">Editar Cliente</h4>
+                                <form action="/clientes/editar/<%= cliente.id %>" method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Nombre Completo</label>
+                                        <input type="text" name="nombre_completo" class="form-control rounded-pill border-2" value="<%= cliente.nombre_completo %>" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Teléfono / WhatsApp</label>
+                                        <input type="text" name="telefono" class="form-control rounded-pill border-2" value="<%= cliente.telefono %>" required>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-bold">Correo Electrónico</label>
+                                        <input type="email" name="correo" class="form-control rounded-pill border-2" value="<%= cliente.correo %>">
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-light w-50 rounded-pill py-2" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-primary w-50 rounded-pill py-2 fw-bold shadow-sm">Guardar Cambios</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="col-12 text-center py-5">
+                <div class="display-1 text-muted opacity-25 mb-3">👥</div>
+                <h4 class="text-muted">Aún no hay clientes registrados</h4>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevoCliente" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 25px;">
+            <div class="modal-body p-4">
+                <h4 class="font-beauty fw-bold text-center mb-4">Nuevo Cliente</h4>
+                <form action="/clientes/nuevo" method="POST">
+                    <div class="mb-3 text-start">
+                        <label class="form-label small fw-bold">Nombre Completo</label>
+                        <input type="text" name="nombre_completo" class="form-control rounded-pill border-2" placeholder="Ej. Maria Lopez" required>
+                    </div>
+                    <div class="mb-3 text-start">
+                        <label class="form-label small fw-bold">Teléfono / WhatsApp</label>
+                        <input type="text" name="telefono" class="form-control rounded-pill border-2" placeholder="5512345678" required>
+                    </div>
+                    <div class="mb-4 text-start">
+                        <label class="form-label small fw-bold">Correo Electrónico</label>
+                        <input type="email" name="correo" class="form-control rounded-pill border-2" placeholder="maria@correo.com">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow-sm">Registrar y Activar Puntos</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

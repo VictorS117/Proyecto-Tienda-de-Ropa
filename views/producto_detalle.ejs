@@ -1,0 +1,179 @@
+<%- include('partials/header_tienda') %>
+
+<div class="container" style="margin-top: 100px; margin-bottom: 80px;">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/tienda" class="text-decoration-none text-muted">Tienda</a></li>
+            <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-muted"><%= producto.categoria %></a></li>
+            <li class="breadcrumb-item active" aria-current="page"><%= producto.nombre %></li>
+        </ol>
+    </nav>
+
+    <div class="row g-5 mt-2">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+                <img src="<%= producto.foto %>" class="img-fluid w-100" alt="<%= producto.nombre %>" style="object-fit: cover; height: 500px;">
+                
+                <% if (loggedin && rol === 'cliente') { %>
+                    <form action="/tienda/favorito" method="POST" class="position-absolute" style="top: 15px; right: 15px;">
+                        <input type="hidden" name="producto_id" value="<%= producto.id %>">
+                        <input type="hidden" name="accion" value="<%= esFavorito ? 'quitar' : 'agregar' %>">
+                        <button type="submit" class="btn btn-light rounded-circle shadow-sm p-2" style="width: 45px; height: 45px;">
+                            <span class="fs-4" style="line-height: 1;"><%= esFavorito ? '❤️' : '🤍' %></span>
+                        </button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h1 class="font-beauty fw-bold mb-2"><%= producto.nombre %></h1>
+            
+            <div class="d-flex align-items-center mb-3">
+                <span class="text-warning fs-4 me-2">
+                    <%= promedio > 0 ? '★'.repeat(Math.round(promedio)) + '☆'.repeat(5 - Math.round(promedio)) : '☆☆☆☆☆' %>
+                </span>
+                <span class="text-muted small">(<%= resenas.length %> reseñas) - Calificación: <%= promedio %>/5</span>
+            </div>
+
+            <h2 class="fw-bold text-dark mb-4">$<%= producto.precio_venta %></h2>
+            
+            <p class="text-muted fs-5 mb-4"><%= producto.descripcion_corta %></p>
+
+            <div class="card border-0 bg-light rounded-4 p-4 mb-4 shadow-sm">
+                <h6 class="fw-bold mb-3 font-beauty" style="color: var(--rosa-fuerte, #d81b60);">
+                    ✨ Especificaciones
+                </h6>
+                <div class="row g-3">
+                    <% if (producto.color) { %>
+                    <div class="col-6">
+                        <small class="text-muted d-block text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">Color</small>
+                        <strong class="text-dark fs-6"><%= producto.color %></strong>
+                    </div>
+                    <% } %>
+
+                    <% if (producto.categoria) { %>
+                    <div class="col-6">
+                        <small class="text-muted d-block text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">Categoría</small>
+                        <strong class="text-dark fs-6"><%= producto.categoria %></strong>
+                    </div>
+                    <% } %>
+
+                    <% if (producto.sku) { %>
+                    <div class="col-6">
+                        <small class="text-muted d-block text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">Código (SKU)</small>
+                        <strong class="text-dark fs-6"><%= producto.sku %></strong>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="fw-bold mb-2">Elige tu talla:</label>
+                <div class="d-flex gap-2 flex-wrap">
+                    <% 
+                    // 1. Extraemos las tallas de la base de datos, separándolas por coma
+                    let tallasArray = ['Unitalla']; // Por defecto si se te olvida poner una
+                    if (producto.talla) {
+                        // Cortamos por coma, limpiamos espacios y quitamos vacíos
+                        tallasArray = producto.talla.split(',').map(t => t.trim()).filter(t => t !== '');
+                    }
+                    %>
+                    
+                    <% tallasArray.forEach(function(t, index) { %>
+                        <input type="radio" class="btn-check" name="talla_seleccion" id="talla_<%= index %>" value="<%= t %>" autocomplete="off" <%= index === 0 ? 'checked' : '' %>>
+                        <label class="btn btn-outline-dark px-4 py-2 text-uppercase" for="talla_<%= index %>"><%= t %></label>
+                    <% }); %>
+                </div>
+            </div>
+            <button class="btn btn-dark w-100 rounded-pill py-3 fw-bold shadow mt-3 fs-5" onclick="agregarConTalla(<%= producto.id %>, '<%= producto.nombre %>', <%= producto.precio_venta %>, '<%= producto.foto %>')">
+                Añadir al Carrito 🛒
+            </button>
+        </div>
+    </div>
+
+    <div class="row mt-5 pt-4 border-top">
+        <div class="col-12">
+            <h3 class="font-beauty fw-bold mb-4">Comentarios de clientas ✨</h3>
+        </div>
+
+        <div class="col-md-7">
+            <% if (resenas.length > 0) { %>
+                <% resenas.forEach(r => { %>
+                    <div class="card border-0 bg-light p-3 mb-3 rounded-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong class="text-dark"><%= r.nombre_completo %></strong>
+                            <span class="text-muted small"><%= r.fecha_f %></span>
+                        </div>
+                        <div class="text-warning mb-2"><%= '★'.repeat(r.calificacion) + '☆'.repeat(5 - r.calificacion) %></div>
+                        <p class="mb-0 text-secondary"><%= r.comentario %></p>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <p class="text-muted">Aún no hay reseñas. ¡Sé la primera en calificar esta prenda!</p>
+            <% } %>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card border border-2 shadow-sm p-4 rounded-4">
+                <h5 class="fw-bold mb-3">Deja tu opinión</h5>
+                <% if (loggedin && rol === 'cliente') { %>
+                    <form action="/tienda/resena" method="POST">
+                        <input type="hidden" name="producto_id" value="<%= producto.id %>">
+                        
+                        <label class="form-label small fw-bold">Calificación</label>
+                        <select name="calificacion" class="form-select mb-3 rounded-pill" required>
+                            <option value="5">⭐⭐⭐⭐⭐ Excelente</option>
+                            <option value="4">⭐⭐⭐⭐ Muy bueno</option>
+                            <option value="3">⭐⭐⭐ Bueno</option>
+                            <option value="2">⭐⭐ Regular</option>
+                            <option value="1">⭐ No me gustó</option>
+                        </select>
+
+                        <label class="form-label small fw-bold">Tu comentario</label>
+                        <textarea name="comentario" class="form-control mb-3" rows="3" style="border-radius: 15px;" placeholder="¿Cómo te quedó la talla? ¿La tela es suave?" required></textarea>
+
+                        <button type="submit" class="btn w-100 rounded-pill fw-bold text-white" style="background-color: var(--rosa-fuerte);">Publicar Reseña</button>
+                    </form>
+                <% } else { %>
+                    <p class="small text-muted mb-3">Necesitas iniciar sesión en el club Fashion Beauty para dejar una reseña.</p>
+                    <button class="btn btn-outline-dark rounded-pill w-100 fw-bold" data-bs-toggle="modal" data-bs-target="#modalLoginCliente">Iniciar Sesión</button>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function agregarConTalla(id, nombre, precio, foto) {
+        // Obtenemos la talla que la clienta seleccionó
+        const tallaElegida = document.querySelector('input[name="talla_seleccion"]:checked').value;
+        const nombreConTalla = `${nombre} (Talla ${tallaElegida})`;
+        const idCompuesto = `${id}-${tallaElegida}`;
+
+        carritoWeb = JSON.parse(localStorage.getItem('carritoFashion')) || [];
+        
+        let productoExistente = carritoWeb.find(item => item.id === idCompuesto);
+
+        if (productoExistente) {
+            productoExistente.cantidad++;
+        } else {
+            carritoWeb.push({ id: idCompuesto, id_real: id, nombre: nombreConTalla, precio: precio, cantidad: 1, foto: foto });
+        }
+
+        localStorage.setItem('carritoFashion', JSON.stringify(carritoWeb));
+        
+        if (typeof actualizarVistaCarritoWeb === 'function') {
+            actualizarVistaCarritoWeb();
+        }
+        
+        Swal.fire({
+            icon: 'success', 
+            title: '¡Añadido!', 
+            text: `Se agregó ${nombreConTalla} a tu carrito.`, 
+            timer: 1500, 
+            showConfirmButton: false
+        });
+    }
+</script>
+
+<%- include('partials/footer_tienda') %>

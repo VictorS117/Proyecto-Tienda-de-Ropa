@@ -1,0 +1,240 @@
+<%- include('partials/header') %>
+
+<div class="container-fluid mt-4 px-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm p-3 mb-4" style="border-radius: 15px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="font-beauty mb-0">🛍️ Nueva Venta</h4>
+                    <input type="text" id="buscarProducto" class="form-control w-50 rounded-pill" placeholder="Buscar por nombre o SKU...">
+                </div>
+                
+                <div class="table-responsive" style="max-height: 65vh;">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Prenda</th>
+                                <th>Talla/Color</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaProductos">
+                            <% productos.forEach(p => { %>
+                                <tr class="item-producto" data-nombre="<%= p.nombre.toLowerCase() %>" data-sku="<%= p.sku.toLowerCase() %>">
+                                    <td>
+                                        <img src="<%= p.foto %>" width="40" height="40" class="rounded me-2" style="object-fit: cover;">
+                                        <strong><%= p.nombre %></strong><br>
+                                        <small class="text-muted"><%= p.sku %></small>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark"><%= p.talla %></span> / <%= p.color %></td>
+                                    <td class="fw-bold text-primary">$<%= p.precio_venta %></td>
+                                    <td><%= p.stock %></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-fashion rounded-pill px-3" 
+                                                onclick="agregarAlCarrito('<%= p.id %>', '<%= p.nombre %>', Number('<%= p.precio_venta %>'), Number('<%= p.stock %>'))">
+                                            + Añadir
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-lg p-4 sticky-top" style="border-radius: 20px; top: 20px;">
+                <h5 class="fw-bold mb-4">Resumen de Venta</h5>
+                
+                <div class="mb-4">
+                    <label class="small fw-bold mb-1">👤 Asignar Cliente (Puntos)</label>
+                    <select id="selectCliente" class="form-select rounded-pill">
+                        <option value="">Público General (Sin puntos)</option>
+                        <% clientes.forEach(c => { %>
+                            <option value="<%= c.id %>"><%= c.nombre_completo %> (<%= c.telefono %>)</option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div id="carritoItems" class="mb-4" style="min-height: 100px;">
+                    <p class="text-muted text-center py-4" id="carritoVacio">El carrito está vacío</p>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Subtotal:</span>
+                    <span id="subtotalVenta">$0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-4">
+                    <h4 class="fw-bold">Total:</h4>
+                    <h4 class="fw-bold text-primary" id="totalVenta">$0.00</h4>
+                </div>
+                
+                <div class="bg-light p-2 rounded text-center mb-4 border">
+                    <small class="text-muted">Puntos a generar:</small><br>
+                    <strong class="text-success" id="puntosGenerados">✨ 0 pts</strong>
+                </div>
+
+                <button class="btn btn-primary w-100 rounded-pill py-3 fw-bold fs-5" onclick="finalizarVenta()">
+                    💸 FINALIZAR COBRO
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let carrito = [];
+
+    function agregarAlCarrito(id, nombre, precio, stockMax) {
+        const existe = carrito.find(item => item.id === id);
+        if (existe) {
+            if (existe.cantidad < stockMax) {
+                existe.cantidad++;
+            } else {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Stock Insuficiente',
+                    text: 'No hay más stock disponible de esta prenda.',
+                    confirmButtonColor: '#ff6b81'
+                });
+            }
+        } else {
+            carrito.push({ id, nombre, precio, cantidad: 1, stockMax });
+        }
+        actualizarVistaCarrito();
+    }
+
+    function actualizarVistaCarrito() {
+        const contenedor = document.getElementById('carritoItems');
+        
+        if (carrito.length === 0) {
+            contenedor.innerHTML = '<p class="text-muted text-center py-4" id="carritoVacio">El carrito está vacío</p>';
+            actualizarTotales();
+            return;
+        }
+
+        contenedor.innerHTML = '';
+        carrito.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'd-flex justify-content-between align-items-center mb-3';
+            div.innerHTML = `
+                <div style="width: 60%;">
+                    <small class="fw-bold d-block text-truncate">${item.nombre}</small>
+                    <small class="text-muted">$${item.precio} x ${item.cantidad}</small>
+                </div>
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-sm btn-outline-secondary rounded-circle px-2" onclick="cambiarCantidad('${item.id}', -1)">-</button>
+                    <span class="mx-2">${item.cantidad}</span>
+                    <button class="btn btn-sm btn-outline-secondary rounded-circle px-2" onclick="cambiarCantidad('${item.id}', 1)">+</button>
+                </div>
+            `;
+            contenedor.appendChild(div);
+        });
+        actualizarTotales();
+    }
+
+    function cambiarCantidad(id, delta) {
+        const item = carrito.find(i => i.id === id);
+        if (item) {
+            item.cantidad += delta;
+            if (item.cantidad <= 0) {
+                carrito = carrito.filter(i => i.id !== id);
+            } else if (item.cantidad > item.stockMax) {
+                item.cantidad = item.stockMax;
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Oops...',
+                    text: 'Límite de stock alcanzado',
+                    confirmButtonColor: '#ff6b81'
+                });
+            }
+        }
+        actualizarVistaCarrito();
+    }
+
+    function actualizarTotales() {
+        const total = carrito.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
+        document.getElementById('subtotalVenta').innerText = `$${total.toFixed(2)}`;
+        document.getElementById('totalVenta').innerText = `$${total.toFixed(2)}`;
+        
+        const puntos = Math.floor(total / 10);
+        document.getElementById('puntosGenerados').innerText = `✨ ${puntos} pts`;
+    }
+
+    document.getElementById('buscarProducto').addEventListener('input', function(e) {
+        const busqueda = e.target.value.toLowerCase();
+        document.querySelectorAll('.item-producto').forEach(fila => {
+            const texto = fila.getAttribute('data-nombre') + fila.getAttribute('data-sku');
+            fila.style.display = texto.includes(busqueda) ? '' : 'none';
+        });
+    });
+
+    async function finalizarVenta() {
+        if (carrito.length === 0) {
+            return Swal.fire({
+                icon: 'info',
+                title: 'Carrito Vacío',
+                text: 'Agrega productos al carrito primero.',
+                confirmButtonColor: '#ff6b81'
+            });
+        }
+        
+        const confirmacion = await Swal.fire({
+            title: '¿Finalizar el cobro?',
+            text: "Se registrará la venta y se generará el ticket.",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#ff6b81',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sí, cobrar',
+            cancelButtonText: 'Cancelar'
+        });
+
+        if (!confirmacion.isConfirmed) return;
+
+        const dataVenta = {
+            cliente_id: document.getElementById('selectCliente').value || null,
+            total: carrito.reduce((acc, item) => acc + (item.precio * item.cantidad), 0),
+            items: carrito
+        };
+
+        try {
+            const response = await fetch('/ventas/finalizar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataVenta)
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                
+                if (data.success) {
+                    await Swal.fire({
+                        icon: 'success',
+                        title: '¡Venta Exitosa!',
+                        text: 'El ticket se abrirá en un momento.',
+                        showConfirmButton: false,
+                        timer: 1500
+                    });
+                    
+                    window.open(`/ventas/ticket/${data.venta_id}`, '_blank');
+                    window.location.reload();
+                } else {
+                    Swal.fire('Error', 'Error interno al generar el ticket', 'error');
+                }
+            } else {
+                Swal.fire('Error', 'Error al procesar la venta en la base de datos', 'error');
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            Swal.fire('Error de Conexión', 'Hubo un problema de conexión con el servidor', 'error');
+        }
+    }
+</script>
+
+<%- include('partials/footer') %>

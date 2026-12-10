@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="font-beauty">¡Hola, <%= nombre %>! ✨</h2>
+            <p class="text-muted">Panel de Control de Ventas - Fashion Beauty</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-light text-dark rounded-pill px-3 py-2 border">Rol: Vendedor</span>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <a href="/ventas" class="card p-4 border-0 shadow-sm text-decoration-none h-100 bg-primary text-white" style="border-radius: 20px;">
+                <h3>🛍️ Nueva Venta</h3>
+                <p class="mb-0 opacity-75">Ir a la terminal para cobrar</p>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="/clientes" class="card p-4 border-0 shadow-sm text-decoration-none h-100 bg-dark text-white" style="border-radius: 20px;">
+                <h3>👤 Clientes</h3>
+                <p class="mb-0 opacity-75">Registrar o buscar clientas</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card p-4 border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <h5 class="text-muted small fw-bold text-uppercase">Mis Ventas Hoy</h5>
+                <h2 class="text-primary font-beauty">$<%= parseFloat(misVentasHoy).toLocaleString() %></h2>
+                <hr>
+                <p class="small text-muted mb-0">Sigue así, ¡buen trabajo!</p>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card p-4 border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <h5 class="text-muted small fw-bold text-uppercase mb-4">Mis Últimos Cobros</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <tbody>
+                            <% transacciones.forEach(t => { %>
+                                <tr>
+                                    <td class="fw-bold">#<%= t.id %></td>
+                                    <td><%= t.cliente || 'Público General' %></td>
+                                    <td class="text-muted"><%= t.hora %></td>
+                                    <td class="text-end fw-bold text-success">$<%= t.total %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

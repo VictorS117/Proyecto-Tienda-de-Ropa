@@ -1,0 +1,110 @@
+<div class="offcanvas offcanvas-end" tabindex="-1" id="carritoOffcanvas" aria-labelledby="carritoLabel">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title font-beauty fw-bold" id="carritoLabel">🛍️ Mi Carrito</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+        <div id="itemsCarritoPublico" class="flex-grow-1 overflow-auto mb-3">
+            <p class="text-center text-muted mt-5">Tu carrito está vacío</p>
+        </div>
+        
+        <div class="border-top pt-3 bg-white">
+            <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                <span>Total:</span>
+                <span id="totalCarritoPublico" style="color: var(--rosa-fuerte);">$0.00</span>
+            </div>
+            <button class="btn btn-fashion w-100 rounded-pill py-3 fw-bold" onclick="procederAlPago()">
+                Proceder al Pago
+            </button>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-white py-4 mt-5 border-top">
+    <div class="container text-center">
+        <p class="font-beauty fs-5 mb-1">Fashion Beauty</p>
+        <p class="small text-muted mb-0">&copy; 2026 Tu tienda de moda online.</p>
+    </div>
+</footer>
+
+<script>
+    // LÓGICA DEL CARRITO WEB
+    let carritoWeb = JSON.parse(localStorage.getItem('carritoFashion')) || [];
+    actualizarVistaCarritoWeb();
+
+    function agregarAlCarritoTienda(id, nombre, precio, foto) {
+        const existe = carritoWeb.find(i => i.id === id);
+        if (existe) {
+            existe.cantidad++;
+        } else {
+            carritoWeb.push({ id, nombre, precio, foto, cantidad: 1 });
+        }
+        localStorage.setItem('carritoFashion', JSON.stringify(carritoWeb));
+        actualizarVistaCarritoWeb();
+        Swal.fire({
+            toast: true,
+            position: 'bottom-end',
+            icon: 'success',
+            title: 'Prenda agregada al carrito 👗',
+            showConfirmButton: false,
+            timer: 1500
+        });
+    }
+
+    function actualizarVistaCarritoWeb() {
+        const contenedor = document.getElementById('itemsCarritoPublico');
+        const contador = document.getElementById('contadorCarrito');
+        const totalHtml = document.getElementById('totalCarritoPublico');
+        let total = 0;
+        let cantidadTotal = 0;
+
+        if (carritoWeb.length === 0) {
+            contenedor.innerHTML = '<p class="text-center text-muted mt-5">Tu carrito está vacío</p>';
+            contador.innerText = 0;
+            totalHtml.innerText = '$0.00';
+            return;
+        }
+
+        contenedor.innerHTML = '';
+        carritoWeb.forEach((item, index) => {
+            total += (item.precio * item.cantidad);
+            cantidadTotal += item.cantidad;
+            contenedor.innerHTML += `
+                <div class="d-flex align-items-center mb-3 p-2 bg-light rounded border">
+                    <img src="${item.foto}" class="rounded me-3 shadow-sm" width="60" height="60" style="object-fit: cover;">
+                    <div class="flex-grow-1">
+                        <small class="fw-bold d-block text-truncate" style="max-width: 140px;">${item.nombre}</small>
+                        <small class="text-primary fw-bold">$${item.precio}</small>
+                    </div>
+                    <div class="d-flex align-items-center border rounded bg-white">
+                        <button class="btn btn-sm btn-light px-2 py-1 border-0" onclick="cambiarCantidadWeb(${index}, -1)">-</button>
+                        <span class="px-2 small fw-bold">${item.cantidad}</span>
+                        <button class="btn btn-sm btn-light px-2 py-1 border-0" onclick="cambiarCantidadWeb(${index}, 1)">+</button>
+                    </div>
+                </div>
+            `;
+        });
+        contador.innerText = cantidadTotal;
+        totalHtml.innerText = '$' + total.toFixed(2);
+    }
+
+    function cambiarCantidadWeb(index, delta) {
+        carritoWeb[index].cantidad += delta;
+        if (carritoWeb[index].cantidad <= 0) {
+            carritoWeb.splice(index, 1);
+        }
+        localStorage.setItem('carritoFashion', JSON.stringify(carritoWeb));
+        actualizarVistaCarritoWeb();
+    }
+
+    function procederAlPago() {
+        if(carritoWeb.length === 0) {
+            return Swal.fire('Carrito vacío', 'Agrega algunos productos antes de pagar.', 'info');
+        }
+        window.location.href = '/tienda/checkout';
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
